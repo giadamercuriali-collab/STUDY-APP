@@ -846,3 +846,80 @@ html, body {
   color: var(--text);
 }
 
+/* Capitoli ripassati, ripresa e badge storico */
+.chapter-item {
+  padding: 13px 15px;
+}
+
+.chapter-item.studied {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.chapter-main {
+  width: 100%;
+  min-width: 0;
+}
+
+.chapter-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.chapter-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chapter-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-xs {
+  min-height: 28px;
+  padding: 4px 9px;
+  font-size: 0.74rem;
+  border-radius: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-chap-studied.active {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: var(--ok);
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: -2px;
+}
+
+.badge.sim-seen {
+  background: rgba(245, 158, 11, 0.16);
+  color: var(--accent);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.badge.hist-ok {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--ok);
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.badge.hist-err {
+  background: rgba(239, 68, 68, 0.14);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+

@@ -21,9 +21,23 @@
   function loadProgress() {
     try {
       const p = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-      return { answered: p.answered || {}, wrongIds: p.wrongIds || [], studiedIds: p.studiedIds || [] };
+      return {
+        answered: p.answered || {},
+        chapterAnswered: p.chapterAnswered || {},
+        simAnswered: p.simAnswered || {},
+        wrongIds: p.wrongIds || [],
+        studiedIds: p.studiedIds || [],
+        studiedChapters: p.studiedChapters || [],
+      };
     } catch {
-      return { answered: {}, wrongIds: [], studiedIds: [] };
+      return {
+        answered: {},
+        chapterAnswered: {},
+        simAnswered: {},
+        wrongIds: [],
+        studiedIds: [],
+        studiedChapters: [],
+      };
     }
   }
 
@@ -367,21 +381,42 @@
     if (!chaptersMap.size) {
       html += `<div class="empty-state card">Nessun quiz ancora generato per questa materia.</div>`;
     } else {
+      const studiedSet = new Set(state.progress.studiedChapters || []);
       for (const [chap, qs] of chaptersMap.entries()) {
-        const done = qs.filter((q) => q.id in state.progress.answered).length;
+        const chapKey = `${subj.id}::${chap}`;
+        const isStudied = studiedSet.has(chapKey);
+        const doneInChap = qs.filter((q) => q.id in state.progress.chapterAnswered).length;
+        const simOnlyCnt = qs.filter(
+          (q) => !(q.id in state.progress.chapterAnswered) && (q.id in state.progress.simAnswered)
+        ).length;
+        const pct = qs.length ? Math.round((doneInChap / qs.length) * 100) : 0;
         const profCnt = qs.filter((q) => q.source_type === 'prof_test').length;
         const manCnt = qs.filter((q) => q.source_type === 'manuale_domande').length;
         const parts = [];
+        if (simOnlyCnt) parts.push(`🎯 ${simOnlyCnt} in simulazione`);
         if (profCnt) parts.push(`📝 ${profCnt} Test Prof`);
         if (manCnt) parts.push(`📖 ${manCnt} Manuale`);
         const extra = parts.length ? ` · ${parts.join(' · ')}` : '';
+        const hasResume = doneInChap > 0 && doneInChap < qs.length;
+
         html += `
-          <div class="topic-item" data-chapter="${esc(chap)}">
-            <div>
-              <div style="font-weight:600">${esc(chap)}</div>
-              <div class="topic-meta">${done}/${qs.length} completate${extra}</div>
+          <div class="topic-item chapter-item ${isStudied ? 'studied' : ''}" data-chapter="${esc(chap)}">
+            <div class="chapter-main">
+              <div class="chapter-head">
+                <div style="font-weight:600">${esc(chap)}</div>
+                <button type="button" class="btn btn-secondary btn-xs btn-chap-studied ${isStudied ? 'active' : ''}" data-chap-key="${esc(chapKey)}">
+                  ${isStudied ? '✅ Ripassato' : 'Segna ripassato'}
+                </button>
+              </div>
+              <div class="progress-track" style="margin:6px 0 4px"><div class="progress-fill" style="width:${pct}%"></div></div>
+              <div class="chapter-foot">
+                <div class="topic-meta">${doneInChap}/${qs.length} nel capitolo${extra}</div>
+                <div class="chapter-actions">
+                  ${hasResume ? `<button type="button" class="btn btn-secondary btn-xs btn-chap-restart" data-chapter="${esc(chap)}">↺ Da capo</button>` : ''}
+                  <span class="badge">${hasResume ? `Riprendi (${doneInChap + 1}/${qs.length})` : `${qs.length} domande`}</span>
+                </div>
+              </div>
             </div>
-            <span class="badge">${qs.length}</span>
           </div>
         `;
       }
@@ -390,11 +425,11 @@
     mainEl.innerHTML = html;
 
     document.getElementById('btn-sim-20').addEventListener('click', () => {
-      startQuiz(`${subj.name} — Simulazione`, shuffle(subj.questions).slice(0, 20));
+      startQuiz(`${subj.name} — Simulazione`, shuffle(subj.questions).slice(0, 20), { mode: 'sim' });
     });
 
     document.getElementById('btn-prof-only').addEventListener('click', () => {
-      startQuiz(`${subj.name} — Test del Professore`, profTests);
+      startQuiz(`${subj.name} — Test del Professore`, profTests, { mode: 'general' });
     });
 
     document.getElementById('btn-subj-lessons').addEventListener('click', () => {
@@ -407,27 +442,71 @@
 
     const wrongBtn = document.getElementById('btn-subj-wrong');
     if (wrongBtn) {
-      wrongBtn.addEventListener('click', () => startQuiz(`${subj.name} — Errori`, shuffle(wrongInSubj)));
+      wrongBtn.addEventListener('click', () => startQuiz(`${subj.name} — Errori`, shuffle(wrongInSubj), { mode: 'general' }));
     }
+
+    mainEl.querySelectorAll('.btn-chap-studied').forEach((btn) => {
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const key = btn.dataset.chapKey;
+        const set = new Set(state.progress.studiedChapters || []);
+        if (set.has(key)) set.delete(key);
+        else set.add(key);
+        state.progress.studiedChapters = Array.from(set);
+        saveProgress();
+        openSubject(subjectId);
+      });
+    });
+
+    mainEl.querySelectorAll('.btn-chap-restart').forEach((btn) => {
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const ch = btn.dataset.chapter;
+        const qs = chaptersMap.get(ch) || [];
+        startQuiz(ch, qs, { mode: 'chapter', totalInChapter: qs.length, offsetInChapter: 0 });
+      });
+    });
 
     mainEl.querySelectorAll('.topic-item').forEach((el) => {
       el.addEventListener('click', () => {
         const ch = el.dataset.chapter;
-        startQuiz(ch, chaptersMap.get(ch));
+        const qs = chaptersMap.get(ch) || [];
+        const remaining = qs.filter((q) => !(q.id in state.progress.chapterAnswered));
+        if (remaining.length > 0 && remaining.length < qs.length) {
+          startQuiz(ch, remaining, {
+            mode: 'chapter',
+            totalInChapter: qs.length,
+            offsetInChapter: qs.length - remaining.length,
+          });
+        } else {
+          startQuiz(ch, qs, { mode: 'chapter', totalInChapter: qs.length, offsetInChapter: 0 });
+        }
       });
     });
   }
 
-  function startQuiz(title, questions) {
+  function snapshotQuestionMeta(q) {
+    if (!q) return { simSeen: false, prevResult: null };
+    return {
+      simSeen: q.id in (state.progress.simAnswered || {}),
+      prevResult: q.id in (state.progress.answered || {}) ? state.progress.answered[q.id] : null,
+    };
+  }
+
+  function startQuiz(title, questions, opts = {}) {
     state.view = 'quiz';
     state.quiz = {
       title,
       questions,
+      mode: opts.mode || 'general',
+      totalInChapter: opts.totalInChapter || questions.length,
+      offsetInChapter: opts.offsetInChapter || 0,
       index: 0,
       score: 0,
       answered: false,
       selected: -1,
       sessionWrong: [],
+      qMeta: snapshotQuestionMeta(questions[0]),
     };
     renderQuestion();
   }
@@ -446,11 +525,27 @@
       ? `${q.chapter} · ${q.topic}`
       : (q.topic || q.chapter || '');
 
+    const meta = qz.qMeta || { simSeen: false, prevResult: null };
+    const statusBadges = [];
+    if (meta.simSeen && qz.mode !== 'sim') {
+      statusBadges.push(`<span class="badge sim-seen">🎯 Vista in simulazione</span>`);
+    }
+    if (meta.prevResult === true) {
+      statusBadges.push(`<span class="badge hist-ok">✅ Già risposta bene</span>`);
+    } else if (meta.prevResult === false) {
+      statusBadges.push(`<span class="badge hist-err">❌ Sbagliata in passato</span>`);
+    }
+
+    const counterLabel = qz.offsetInChapter > 0
+      ? `Domanda ${qz.offsetInChapter + qz.index + 1} di ${qz.totalInChapter} (${qz.index + 1}/${qz.questions.length} rimaste)`
+      : `Domanda ${qz.index + 1} di ${qz.questions.length}`;
+
     let html = `
       <div class="quiz-header">
-        <span>Domanda ${qz.index + 1} di ${qz.questions.length}</span>
+        <span>${counterLabel}</span>
         <span class="badge ${isProfTest ? 'prof-test' : ''}">${badgeLabel}</span>
       </div>
+      ${statusBadges.length ? `<div class="badge-row">${statusBadges.join('')}</div>` : ''}
       <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
 
       <div class="card">
@@ -508,6 +603,7 @@
           qz.index++;
           qz.answered = false;
           qz.selected = -1;
+          qz.qMeta = snapshotQuestionMeta(qz.questions[qz.index]);
           renderQuestion();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
@@ -527,6 +623,11 @@
     else qz.sessionWrong.push(q);
 
     state.progress.answered[q.id] = ok;
+    if (qz.mode === 'sim') {
+      state.progress.simAnswered[q.id] = ok;
+    } else if (qz.mode === 'chapter') {
+      state.progress.chapterAnswered[q.id] = ok;
+    }
     const wrongSet = new Set(state.progress.wrongIds);
     if (ok) wrongSet.delete(q.id);
     else wrongSet.add(q.id);

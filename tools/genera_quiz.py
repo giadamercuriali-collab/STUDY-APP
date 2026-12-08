@@ -190,6 +190,8 @@ Rispondi SOLO in JSON:
         prompt = f"""Sei un docente universitario di {subj}. Dai seguenti materiali di studio crea {num_q} domande a risposta multipla (4 opzioni, una sola corretta) utili per preparare l'esame.
 Regole importanti:
 - Domande chiare, precise, non banali (includi anche piccoli casi pratici stile esame).
+- Tutte e 4 le opzioni devono avere lunghezza e registro giuridico/tecnico comparabili (evita che la risposta giusta sia sempre la più lunga o che i distrattori siano banali).
+- Distribuisci in modo equilibrato la posizione di "correct" tra 0, 1, 2 e 3.
 - Ogni spiegazione deve chiarire il concetto giuridico/tecnico.
 - Quando pertinenti, integra e cita nel campo "prof_example" gli esempi pratici o gli interventi fatti dal professore a lezione (vedi lista sotto).
 
