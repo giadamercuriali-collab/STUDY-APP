@@ -21,13 +21,26 @@
   function loadProgress() {
     try {
       const p = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      const answered = p.answered || {};
+      const simAnswered = p.simAnswered || {};
+      let chapterAnswered = p.chapterAnswered || {};
+      let migratedChapterV1 = Boolean(p.migratedChapterV1);
+      // Migra automaticamente i progressi pregressi in chapterAnswered senza perdere il lavoro già svolto
+      if (!migratedChapterV1 && Object.keys(answered).length > 0 && Object.keys(chapterAnswered).length === 0) {
+        chapterAnswered = {};
+        for (const [qid, ok] of Object.entries(answered)) {
+          if (!(qid in simAnswered)) chapterAnswered[qid] = ok;
+        }
+        migratedChapterV1 = true;
+      }
       return {
-        answered: p.answered || {},
-        chapterAnswered: p.chapterAnswered || {},
-        simAnswered: p.simAnswered || {},
+        answered,
+        chapterAnswered,
+        simAnswered,
         wrongIds: p.wrongIds || [],
         studiedIds: p.studiedIds || [],
         studiedChapters: p.studiedChapters || [],
+        migratedChapterV1,
       };
     } catch {
       return {
@@ -37,6 +50,7 @@
         wrongIds: [],
         studiedIds: [],
         studiedChapters: [],
+        migratedChapterV1: true,
       };
     }
   }
@@ -729,6 +743,198 @@
     searchEl.addEventListener('input', () => renderList(searchEl.value));
   }
 
+  function wrapFlowLines(text, maxChars, maxLines) {
+    const words = String(text || '').trim().split(/\s+/);
+    const lines = [];
+    let cur = '';
+    for (const w of words) {
+      if ((cur ? cur.length + 1 : 0) + w.length <= maxChars) {
+        cur = cur ? `${cur} ${w}` : w;
+      } else {
+        if (cur) lines.push(cur);
+        cur = w;
+        if (lines.length >= maxLines - 1) break;
+      }
+    }
+    if (cur && lines.length < maxLines) lines.push(cur);
+    if (!lines.length) lines.push('');
+    return lines;
+  }
+
+  function renderFlowchartSVG(flow) {
+    if (!flow || !flow.start || !Array.isArray(flow.steps)) return '';
+    const W = 400;
+    const cx = 112; // centro colonna principale (start, rombi, end)
+    const boxW = 194;
+    const sideX = 236;
+    const sideW = 152;
+    const strokeCol = '#1e293b';
+    const lineCol = '#94a3b8';
+
+    let y = 14;
+    const els = [];
+
+    function drawTextLines(lines, tx, ty, fontSize, lineH, weight = '600') {
+      const totalH = lines.length * lineH;
+      const startY = ty - totalH / 2 + lineH * 0.78;
+      return lines.map((ln, idx) =>
+        `<text x="${tx}" y="${(startY + idx * lineH).toFixed(1)}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="${fontSize}" font-weight="${weight}" fill="#0f172a">${esc(ln)}</text>`
+      ).join('');
+    }
+
+    function drawArrow(x1, y1, x2, y2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len;
+      const uy = dy / len;
+      const tipX = x2;
+      const tipY = y2;
+      const baseX = x2 - ux * 10;
+      const baseY = y2 - uy * 10;
+      const px = -uy * 5.5;
+      const py = ux * 5.5;
+      return `
+        <line x1="${x1}" y1="${y1}" x2="${baseX.toFixed(1)}" y2="${baseY.toFixed(1)}" stroke="${lineCol}" stroke-width="2" />
+        <polygon points="${tipX},${tipY} ${(baseX + px).toFixed(1)},${(baseY + py).toFixed(1)} ${(baseX - px).toFixed(1)},${(baseY - py).toFixed(1)}" fill="#ffffff" stroke="${lineCol}" stroke-width="1.8" stroke-linejoin="round" />
+      `;
+    }
+
+    // 1. Start node (rosa)
+    const startLines = wrapFlowLines(flow.start, 24, 3);
+    const startH = Math.max(42, startLines.length * 16 + 18);
+    els.push(`<rect x="${cx - boxW / 2}" y="${y}" width="${boxW}" height="${startH}" rx="12" fill="#fbcfe8" stroke="${strokeCol}" stroke-width="2" />`);
+    els.push(drawTextLines(startLines, cx, y + startH / 2, 11.5, 15, '700'));
+    let prevBottom = y + startH;
+    y = prevBottom + 24;
+
+    // 2. Steps
+    for (const st of flow.steps) {
+      els.push(drawArrow(cx, prevBottom, cx, y));
+      if (st.type === 'step') {
+        const sLines = wrapFlowLines(st.text, 24, 3);
+        const sH = Math.max(42, sLines.length * 15 + 16);
+        els.push(`<rect x="${cx - boxW / 2}" y="${y}" width="${boxW}" height="${sH}" rx="12" fill="#bae6fd" stroke="${strokeCol}" stroke-width="2" />`);
+        els.push(drawTextLines(sLines, cx, y + sH / 2, 11, 14.5, '600'));
+        prevBottom = y + sH;
+        y = prevBottom + 24;
+      } else {
+        // Decision diamond (giallo) + side green outcome box
+        const dLines = wrapFlowLines(st.text, 18, 4);
+        const dH = Math.max(86, dLines.length * 15 + 38);
+        const dW = 200;
+        const dCy = y + dH / 2;
+        const pts = `${cx},${y} ${cx + dW / 2},${dCy} ${cx},${y + dH} ${cx - dW / 2},${dCy}`;
+        els.push(`<polygon points="${pts}" fill="#fef08a" stroke="${strokeCol}" stroke-width="2" stroke-linejoin="round" />`);
+        els.push(drawTextLines(dLines, cx, dCy, 10.5, 14, '700'));
+
+        // Side outcome (verde)
+        if (st.side_outcome) {
+          const oLines = wrapFlowLines(st.side_outcome, 21, 4);
+          const oH = Math.max(44, oLines.length * 14 + 18);
+          const oY = dCy - oH / 2;
+          els.push(drawArrow(cx + dW / 2, dCy, sideX, dCy));
+          if (st.side_label) {
+            const lblX = (cx + dW / 2 + sideX) / 2 - 2;
+            els.push(`<text x="${lblX}" y="${dCy - 7}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="var(--text)">${esc(st.side_label)}</text>`);
+          }
+          els.push(`<rect x="${sideX}" y="${oY.toFixed(1)}" width="${sideW}" height="${oH}" rx="12" fill="#86efac" stroke="${strokeCol}" stroke-width="2" />`);
+          els.push(drawTextLines(oLines, sideX + sideW / 2, dCy, 10.2, 13.5, '600'));
+        }
+
+        prevBottom = y + dH;
+        y = prevBottom + 28;
+        if (st.down_label) {
+          els.push(`<text x="${cx + 8}" y="${prevBottom + 16}" text-anchor="start" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="var(--text)">${esc(st.down_label)}</text>`);
+        }
+      }
+    }
+
+    // 3. End node (verde)
+    if (flow.end) {
+      els.push(drawArrow(cx, prevBottom, cx, y));
+      const endLines = wrapFlowLines(flow.end, 24, 4);
+      const endH = Math.max(44, endLines.length * 15 + 18);
+      els.push(`<rect x="${cx - boxW / 2}" y="${y}" width="${boxW}" height="${endH}" rx="12" fill="#86efac" stroke="${strokeCol}" stroke-width="2" />`);
+      els.push(drawTextLines(endLines, cx, y + endH / 2, 11, 14.5, '700'));
+      y += endH + 14;
+    } else {
+      y += 4;
+    }
+
+    return `<div class="flowchart-wrap"><svg viewBox="0 0 ${W} ${y}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(flow.start)}">${els.join('')}</svg></div>`;
+  }
+
+  function renderCardVisuals(c, defaultFlow = true) {
+    const hasFlow = Boolean(c.flowchart && c.flowchart.start);
+    const hasSchema = Boolean(c.schema && c.schema.length);
+    if (!hasFlow && !hasSchema) return '';
+    const initMode = hasFlow && defaultFlow ? 'flowchart' : hasSchema ? 'diagram' : 'flowchart';
+
+    return `
+      <div class="view-tabs" data-tabs="${esc(c.id || c.topic)}">
+        ${hasFlow ? `<button type="button" class="view-tab ${initMode === 'flowchart' ? 'active' : ''}" data-mode="flowchart">🔀 Flusso</button>` : ''}
+        ${hasSchema ? `<button type="button" class="view-tab ${initMode === 'diagram' ? 'active' : ''}" data-mode="diagram">🗺️ Diagramma</button>` : ''}
+        ${hasSchema ? `<button type="button" class="view-tab" data-mode="outline">🗂️ Schema</button>` : ''}
+      </div>
+      ${hasFlow ? `
+        <div class="flowchart-pane" data-pane="flowchart" style="display:${initMode === 'flowchart' ? 'block' : 'none'}">
+          ${renderFlowchartSVG(c.flowchart)}
+        </div>
+      ` : ''}
+      ${hasSchema ? `
+        <div class="diagram-wrap" data-pane="diagram" style="display:${initMode === 'diagram' ? 'flex' : 'none'}">
+          <div class="diag-root">${esc(c.topic)}</div>
+          <div class="diag-arrow">▼</div>
+          <div class="diag-branches">
+            ${c.schema.map((n, idx) => `
+              <div class="diag-branch c${idx % 4}">
+                <div class="diag-branch-head">${esc(n.nodo)}</div>
+                ${(n.figli && n.figli.length) ? `
+                  <div class="diag-leaves">
+                    ${n.figli.map((fg) => `<div class="diag-leaf">${esc(fg)}</div>`).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="schema-box" data-pane="outline" style="display:none">
+          <div class="schema-title">🗂️ Schema riassuntivo</div>
+          ${c.schema.map((n) => `
+            <div class="schema-node">
+              <div class="schema-parent">${esc(n.nodo)}</div>
+              ${(n.figli && n.figli.length) ? `
+                <ul class="schema-children">
+                  ${n.figli.map((fg) => `<li>${esc(fg)}</li>`).join('')}
+                </ul>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function wireVisualTabs(rootEl) {
+    rootEl.querySelectorAll('.view-tabs[data-tabs]').forEach((tabs) => {
+      tabs.querySelectorAll('.view-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const box = tabs.parentElement;
+          const mode = tab.dataset.mode;
+          tabs.querySelectorAll('.view-tab').forEach((t) => t.classList.remove('active'));
+          tab.classList.add('active');
+          const fp = box.querySelector('[data-pane="flowchart"]');
+          const dp = box.querySelector('[data-pane="diagram"]');
+          const op = box.querySelector('[data-pane="outline"]');
+          if (fp) fp.style.display = mode === 'flowchart' ? 'block' : 'none';
+          if (dp) dp.style.display = mode === 'diagram' ? 'flex' : 'none';
+          if (op) op.style.display = mode === 'outline' ? 'block' : 'none';
+        });
+      });
+    });
+  }
+
   function openSummaries(initialSubjectId) {
     state.view = 'summaries';
     setHeader('Schede Riassuntive', true);
@@ -791,41 +997,7 @@
             <ul class="summary-points">
               ${(c.key_points || []).map((pt) => `<li>${linkifyArticles(pt, c.subjectId)}</li>`).join('')}
             </ul>
-            ${(c.schema && c.schema.length) ? `
-              <div class="view-tabs" data-tabs="${esc(c.id)}">
-                <button class="view-tab active" data-mode="diagram">🗺️ Diagramma</button>
-                <button class="view-tab" data-mode="outline">🗂️ Schema</button>
-              </div>
-              <div class="diagram-wrap" data-pane="diagram">
-                <div class="diag-root">${esc(c.topic)}</div>
-                <div class="diag-arrow">▼</div>
-                <div class="diag-branches">
-                  ${c.schema.map((n, idx) => `
-                    <div class="diag-branch c${idx % 4}">
-                      <div class="diag-branch-head">${esc(n.nodo)}</div>
-                      ${(n.figli && n.figli.length) ? `
-                        <div class="diag-leaves">
-                          ${n.figli.map((fg) => `<div class="diag-leaf">${esc(fg)}</div>`).join('')}
-                        </div>
-                      ` : ''}
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-              <div class="schema-box hidden" data-pane="outline" style="display:none">
-                <div class="schema-title">🗂️ Schema riassuntivo</div>
-                ${c.schema.map((n) => `
-                  <div class="schema-node">
-                    <div class="schema-parent">${esc(n.nodo)}</div>
-                    ${(n.figli && n.figli.length) ? `
-                      <ul class="schema-children">
-                        ${n.figli.map((fg) => `<li>${esc(fg)}</li>`).join('')}
-                      </ul>
-                    ` : ''}
-                  </div>
-                `).join('')}
-              </div>
-            ` : ''}
+            ${renderCardVisuals(c, true)}
             ${(c.norme && c.norme.length) ? `
               <div class="norme-row">
                 ${c.norme.map((n) => `<span class="norma-pill">${linkifyArticles(n, c.subjectId)}</span>`).join('')}
@@ -854,18 +1026,7 @@
         });
       });
 
-      listEl.querySelectorAll('.view-tabs').forEach((tabs) => {
-        tabs.querySelectorAll('.view-tab').forEach((tab) => {
-          tab.addEventListener('click', () => {
-            const card = tabs.closest('.summary-card');
-            const mode = tab.dataset.mode;
-            tabs.querySelectorAll('.view-tab').forEach((t) => t.classList.remove('active'));
-            tab.classList.add('active');
-            card.querySelector('[data-pane="diagram"]').style.display = mode === 'diagram' ? 'flex' : 'none';
-            card.querySelector('[data-pane="outline"]').style.display = mode === 'outline' ? 'block' : 'none';
-          });
-        });
-      });
+      wireVisualTabs(listEl);
     }
 
     document.getElementById('sum-chips').querySelectorAll('.chip').forEach((ch) => {
@@ -1055,26 +1216,9 @@
         body += `
           <div class="card">
             <ul class="summary-points">
-              ${(card.key_points || []).map((pt) => `<li>${esc(pt)}</li>`).join('')}
+              ${(card.key_points || []).map((pt) => `<li>${linkifyArticles(pt, subj.id)}</li>`).join('')}
             </ul>
-            ${(card.schema && card.schema.length) ? `
-              <div class="diagram-wrap">
-                <div class="diag-root">${esc(card.topic)}</div>
-                <div class="diag-arrow">▼</div>
-                <div class="diag-branches">
-                  ${card.schema.map((n, idx) => `
-                    <div class="diag-branch c${idx % 4}">
-                      <div class="diag-branch-head">${esc(n.nodo)}</div>
-                      ${(n.figli && n.figli.length) ? `
-                        <div class="diag-leaves">
-                          ${n.figli.map((fg) => `<div class="diag-leaf">${esc(fg)}</div>`).join('')}
-                        </div>
-                      ` : ''}
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-            ` : ''}
+            ${renderCardVisuals(card, true)}
             ${(card.norme && card.norme.length) ? `
               <div class="norme-row">
                 ${card.norme.map((n) => `<span class="norma-pill">${esc(n)}</span>`).join('')}
@@ -1106,12 +1250,13 @@
 
       mainEl.innerHTML = body;
 
-      mainEl.querySelectorAll('.view-tab').forEach((t) => {
+      mainEl.querySelectorAll('.view-tab[data-m]').forEach((t) => {
         t.addEventListener('click', () => {
           mode = t.dataset.m;
           render();
         });
       });
+      wireVisualTabs(mainEl);
 
       if (mode === 'flashcards') {
         const stage = document.getElementById('fc-stage');
@@ -1131,6 +1276,7 @@
 
   async function init() {
     initTheme();
+    saveProgress();
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
