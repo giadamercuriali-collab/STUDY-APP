@@ -39393,21 +39393,21 @@
       }
      ],
      "flowchart": {
-      "title": "Il Parlamento: struttura e procedimento legislativo (Cap. XI)",
-      "start": "Organizzazione bicamerale paritaria (art. 55 Cost.)",
+      "title": "Il Parlamento: struttura, funzioni e iter legislativo (Cap. XI)",
+      "start": "Bicameralismo paritario: Camera (400) e Senato (200 + a vita) (art. 55 Cost.)",
       "steps": [
        {
         "type": "split",
         "edge_label": "Esercizio delle 3 funzioni",
         "branches": [
-         "Camera (400) & Senato (200+vita): uguale ruolo",
+         "Funzione legislativa (artt. 70-74 Cost.)",
          "Indirizzo politico: fiducia, mozioni, bilancio (art. 81)",
-         "Controllo: interrogazioni, interpellanze, inchieste (art. 82)"
+         "Controllo e informazione: interrogazioni, interpellanze, inchieste (art. 82)"
         ]
        },
        {
         "type": "decision",
-        "edge_label": "Iniziativa legislativa (art. 71 Cost.)",
+        "edge_label": "Iter legislativo (iniziativa ex art. 71 Cost.)",
         "text": "Materia con riserva d'Assemblea (art. 72.4)?",
         "side_label": "Sì",
         "side_outcome": "Procedimento ordinario obbligatorio (sede referente)",
