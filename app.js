@@ -760,25 +760,26 @@
     return lines;
   }
 
-  function renderFlowchartSVG(flow) {
+  function renderFlowchartSVG(flow, fallbackTitle) {
     if (!flow || !flow.start || !Array.isArray(flow.steps)) return '';
-    const W = 400;
     const hasSide = flow.steps.some((st) => st.type !== 'step' && st.type !== 'split' && st.side_outcome);
-    const cx = hasSide ? 112 : 200; // centra automaticamente i flussi lineari o a rami paralleli
-    const boxW = hasSide ? 194 : 292;
-    const sideX = 236;
-    const sideW = 152;
+    const maxBranches = Math.max(1, ...flow.steps.map((st) => (st.type === 'split' && Array.isArray(st.branches) ? st.branches.length : 1)));
+    const W = hasSide ? 460 : maxBranches >= 3 ? 560 : maxBranches === 2 ? 480 : 400;
+    const cx = hasSide ? 130 : W / 2;
+    const boxW = hasSide ? 216 : 296;
+    const sideX = 278;
+    const sideW = 168;
     const strokeCol = '#1e293b';
     const lineCol = '#94a3b8';
 
     let y = 14;
     const els = [];
 
-    function drawTextLines(lines, tx, ty, fontSize, lineH, weight = '600') {
+    function drawTextLines(lines, tx, ty, fontSize, lineH, weight = '600', fill = '#0f172a') {
       const totalH = lines.length * lineH;
       const startY = ty - totalH / 2 + lineH * 0.78;
       return lines.map((ln, idx) =>
-        `<text x="${tx}" y="${(startY + idx * lineH).toFixed(1)}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="${fontSize}" font-weight="${weight}" fill="#0f172a">${esc(ln)}</text>`
+        `<text x="${tx}" y="${(startY + idx * lineH).toFixed(1)}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="${fontSize}" font-weight="${weight}" fill="${fill}">${esc(ln)}</text>`
       ).join('');
     }
 
@@ -800,112 +801,168 @@
       `;
     }
 
-    const wrapMax = hasSide ? 24 : 36;
+    function drawEdgeLabel(label, lx, topY) {
+      if (!label) return 0;
+      const lines = wrapFlowLines(label, 34);
+      const lh = 13;
+      const boxH = lines.length * lh + 8;
+      const maxLen = Math.max(...lines.map((l) => l.length));
+      const bw = Math.min(W - 24, Math.max(84, maxLen * 6.4 + 16));
+      els.push(`<rect x="${(lx - bw / 2).toFixed(1)}" y="${topY}" width="${bw.toFixed(1)}" height="${boxH}" rx="7" fill="var(--surface-2)" stroke="${lineCol}" stroke-width="1" />`);
+      els.push(drawTextLines(lines, lx, topY + boxH / 2, 10, lh, '700', 'var(--text)'));
+      return boxH;
+    }
 
-    // 1. Start node (rosa)
+    const wrapMax = hasSide ? 26 : 36;
+
+    // 1. Start node (rosa — primo concetto reale, MAI il titolo!)
     const startLines = wrapFlowLines(flow.start, wrapMax);
-    const startH = Math.max(42, startLines.length * 16 + 18);
+    const startH = Math.max(44, startLines.length * 16 + 18);
     els.push(`<rect x="${cx - boxW / 2}" y="${y}" width="${boxW}" height="${startH}" rx="12" fill="#fbcfe8" stroke="${strokeCol}" stroke-width="2" />`);
     els.push(drawTextLines(startLines, cx, y + startH / 2, 11.5, 15, '700'));
     let prevBottom = y + startH;
-    y = prevBottom + 24;
 
     // 2. Steps
-    for (const st of flow.steps) {
+    for (let si = 0; si < flow.steps.length; si++) {
+      const st = flow.steps[si];
+      const lbl = st.edge_label || '';
+
       if (st.type === 'split' && Array.isArray(st.branches) && st.branches.length >= 2) {
         const branches = st.branches.slice(0, 3);
         const n = branches.length;
-        const gap = 10;
-        const margin = 12;
+        const gap = 14;
+        const margin = 14;
         const bw = (W - margin * 2 - gap * (n - 1)) / n;
-        const maxChars = n === 2 ? 22 : 14;
-        const wrapped = branches.map((b) => wrapFlowLines(typeof b === 'string' ? b : `${b.title ? b.title + ': ' : ''}${b.text || ''}`, maxChars));
+        const maxChars = n === 2 ? 26 : 19;
+        const wrapped = branches.map((b) => {
+          if (typeof b === 'string') return wrapFlowLines(b, maxChars);
+          const txt = `${b.title ? b.title + ': ' : ''}${b.text || ''}`;
+          return wrapFlowLines(txt, maxChars);
+        });
         const maxL = Math.max(...wrapped.map((l) => l.length));
-        const bh = Math.max(48, maxL * 14 + 18);
-        const splitLineY = y - 12;
+        const bh = Math.max(50, maxL * 14.5 + 20);
 
-        // Vertical stem from prevBottom to horizontal bar
-        els.push(`<line x1="${cx}" y1="${prevBottom}" x2="${cx}" y2="${splitLineY}" stroke="${lineCol}" stroke-width="2" />`);
+        let stemEndY = prevBottom + 14;
+        if (lbl) {
+          const pillY = prevBottom + 8;
+          els.push(`<line x1="${cx}" y1="${prevBottom}" x2="${cx}" y2="${pillY}" stroke="${lineCol}" stroke-width="2" />`);
+          const pillH = drawEdgeLabel(lbl, cx, pillY);
+          stemEndY = pillY + pillH + 10;
+          els.push(`<line x1="${cx}" y1="${pillY + pillH}" x2="${cx}" y2="${stemEndY}" stroke="${lineCol}" stroke-width="2" />`);
+        } else {
+          els.push(`<line x1="${cx}" y1="${prevBottom}" x2="${cx}" y2="${stemEndY}" stroke="${lineCol}" stroke-width="2" />`);
+        }
+
+        const hasBranchLabels = branches.some((b) => typeof b === 'object' && b.edge_label);
+        const branchTopY = stemEndY + (hasBranchLabels ? 26 : 14);
         const firstBx = margin + bw / 2;
         const lastBx = margin + (n - 1) * (bw + gap) + bw / 2;
-        els.push(`<line x1="${firstBx}" y1="${splitLineY}" x2="${lastBx}" y2="${splitLineY}" stroke="${lineCol}" stroke-width="2" />`);
+        els.push(`<line x1="${firstBx}" y1="${stemEndY}" x2="${lastBx}" y2="${stemEndY}" stroke="${lineCol}" stroke-width="2" />`);
 
-        branches.forEach((_, idx) => {
+        branches.forEach((b, idx) => {
           const bx = margin + idx * (bw + gap);
           const bcx = bx + bw / 2;
-          els.push(drawArrow(bcx, splitLineY, bcx, y));
-          els.push(`<rect x="${bx.toFixed(1)}" y="${y}" width="${bw.toFixed(1)}" height="${bh}" rx="11" fill="#bae6fd" stroke="${strokeCol}" stroke-width="2" />`);
-          els.push(drawTextLines(wrapped[idx], bcx, y + bh / 2, n === 3 ? 9.8 : 10.5, 13.5, '600'));
+          els.push(drawArrow(bcx, stemEndY, bcx, branchTopY));
+          if (typeof b === 'object' && b.edge_label) {
+            els.push(`<text x="${bcx}" y="${stemEndY + 13}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.8" font-weight="700" fill="var(--accent)">${esc(b.edge_label)}</text>`);
+          }
+          els.push(`<rect x="${bx.toFixed(1)}" y="${branchTopY}" width="${bw.toFixed(1)}" height="${bh}" rx="11" fill="#bae6fd" stroke="${strokeCol}" stroke-width="2" />`);
+          els.push(drawTextLines(wrapped[idx], bcx, branchTopY + bh / 2, 10.4, 14, '600'));
         });
 
-        prevBottom = y + bh;
-        // Converging lines if there is a next step or end
-        if (flow.end || st !== flow.steps[flow.steps.length - 1]) {
-          const mergeY = prevBottom + 12;
+        prevBottom = branchTopY + bh;
+        if (flow.end || si < flow.steps.length - 1) {
+          const mergeY = prevBottom + 14;
           branches.forEach((_, idx) => {
             const bcx = margin + idx * (bw + gap) + bw / 2;
             els.push(`<line x1="${bcx}" y1="${prevBottom}" x2="${bcx}" y2="${mergeY}" stroke="${lineCol}" stroke-width="2" />`);
           });
           els.push(`<line x1="${firstBx}" y1="${mergeY}" x2="${lastBx}" y2="${mergeY}" stroke="${lineCol}" stroke-width="2" />`);
           prevBottom = mergeY;
-          y = mergeY + 20;
-        } else {
-          y = prevBottom + 14;
         }
-      } else if (st.type === 'step') {
-        els.push(drawArrow(cx, prevBottom, cx, y));
-        const sLines = wrapFlowLines(st.text, wrapMax);
-        const sH = Math.max(42, sLines.length * 15 + 16);
-        els.push(`<rect x="${cx - boxW / 2}" y="${y}" width="${boxW}" height="${sH}" rx="12" fill="#bae6fd" stroke="${strokeCol}" stroke-width="2" />`);
-        els.push(drawTextLines(sLines, cx, y + sH / 2, 11, 14.5, '600'));
-        prevBottom = y + sH;
-        y = prevBottom + 24;
       } else {
-        els.push(drawArrow(cx, prevBottom, cx, y));
-        // Decision diamond (giallo) + side green outcome box
-        const dLines = wrapFlowLines(st.text, 19);
-        const dH = Math.max(88, dLines.length * 16 + 44);
-        const dW = 204;
-        const dCy = y + dH / 2;
-        const pts = `${cx},${y} ${cx + dW / 2},${dCy} ${cx},${y + dH} ${cx - dW / 2},${dCy}`;
-        els.push(`<polygon points="${pts}" fill="#fef08a" stroke="${strokeCol}" stroke-width="2" stroke-linejoin="round" />`);
-        els.push(drawTextLines(dLines, cx, dCy, 10.5, 14, '700'));
-
-        // Side outcome (verde)
-        if (st.side_outcome) {
-          const oLines = wrapFlowLines(st.side_outcome, 22);
-          const oH = Math.max(44, oLines.length * 14 + 18);
-          const oY = dCy - oH / 2;
-          els.push(drawArrow(cx + dW / 2, dCy, sideX, dCy));
-          if (st.side_label) {
-            const lblX = (cx + dW / 2 + sideX) / 2 - 2;
-            els.push(`<text x="${lblX}" y="${dCy - 7}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="var(--text)">${esc(st.side_label)}</text>`);
-          }
-          els.push(`<rect x="${sideX}" y="${oY.toFixed(1)}" width="${sideW}" height="${oH}" rx="12" fill="#86efac" stroke="${strokeCol}" stroke-width="2" />`);
-          els.push(drawTextLines(oLines, sideX + sideW / 2, dCy, 10.2, 13.5, '600'));
+        // Vertical arrow with optional edge_label pill
+        let nextY = prevBottom + 26;
+        if (lbl) {
+          const pillY = prevBottom + 8;
+          els.push(`<line x1="${cx}" y1="${prevBottom}" x2="${cx}" y2="${pillY}" stroke="${lineCol}" stroke-width="2" />`);
+          const pillH = drawEdgeLabel(lbl, cx, pillY);
+          nextY = pillY + pillH + 16;
+          els.push(drawArrow(cx, pillY + pillH, cx, nextY));
+        } else {
+          els.push(drawArrow(cx, prevBottom, cx, nextY));
         }
+        y = nextY;
 
-        prevBottom = y + dH;
-        y = prevBottom + 28;
-        if (st.down_label) {
-          els.push(`<text x="${cx + 8}" y="${prevBottom + 16}" text-anchor="start" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="var(--text)">${esc(st.down_label)}</text>`);
+        if (st.type === 'step') {
+          const sLines = wrapFlowLines(st.text, wrapMax);
+          const sH = Math.max(44, sLines.length * 15 + 16);
+          els.push(`<rect x="${cx - boxW / 2}" y="${y}" width="${boxW}" height="${sH}" rx="12" fill="#bae6fd" stroke="${strokeCol}" stroke-width="2" />`);
+          els.push(drawTextLines(sLines, cx, y + sH / 2, 11, 14.5, '600'));
+          prevBottom = y + sH;
+        } else {
+          // Decision diamond (giallo) + side green outcome box
+          const dLines = wrapFlowLines(st.text, 20);
+          const dH = Math.max(92, dLines.length * 16 + 46);
+          const dW = 224;
+          const dCy = y + dH / 2;
+          const pts = `${cx},${y} ${cx + dW / 2},${dCy} ${cx},${y + dH} ${cx - dW / 2},${dCy}`;
+          els.push(`<polygon points="${pts}" fill="#fef08a" stroke="${strokeCol}" stroke-width="2" stroke-linejoin="round" />`);
+          els.push(drawTextLines(dLines, cx, dCy, 10.5, 14, '700'));
+
+          if (st.side_outcome) {
+            const oLines = wrapFlowLines(st.side_outcome, 23);
+            const oH = Math.max(46, oLines.length * 14.5 + 18);
+            const oY = dCy - oH / 2;
+            els.push(drawArrow(cx + dW / 2, dCy, sideX, dCy));
+            if (st.side_label) {
+              const lblX = (cx + dW / 2 + sideX) / 2 - 2;
+              els.push(`<text x="${lblX}" y="${dCy - 7}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="var(--text)">${esc(st.side_label)}</text>`);
+            }
+            els.push(`<rect x="${sideX}" y="${oY.toFixed(1)}" width="${sideW}" height="${oH}" rx="12" fill="#86efac" stroke="${strokeCol}" stroke-width="2" />`);
+            els.push(drawTextLines(oLines, sideX + sideW / 2, dCy, 10.2, 13.5, '600'));
+          }
+
+          prevBottom = y + dH;
+          if (st.down_label) {
+            els.push(`<text x="${cx + 8}" y="${prevBottom + 16}" text-anchor="start" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="var(--text)">${esc(st.down_label)}</text>`);
+          }
         }
       }
     }
 
     // 3. End node (verde)
     if (flow.end) {
-      els.push(drawArrow(cx, prevBottom, cx, y));
+      let endY = prevBottom + (flow.end_label ? 10 : 24);
+      if (flow.end_label) {
+        const pillY = prevBottom + 8;
+        els.push(`<line x1="${cx}" y1="${prevBottom}" x2="${cx}" y2="${pillY}" stroke="${lineCol}" stroke-width="2" />`);
+        const pillH = drawEdgeLabel(flow.end_label, cx, pillY);
+        endY = pillY + pillH + 16;
+        els.push(drawArrow(cx, pillY + pillH, cx, endY));
+      } else {
+        els.push(drawArrow(cx, prevBottom, cx, endY));
+      }
       const endLines = wrapFlowLines(flow.end, wrapMax);
-      const endH = Math.max(44, endLines.length * 15 + 18);
-      els.push(`<rect x="${cx - boxW / 2}" y="${y}" width="${boxW}" height="${endH}" rx="12" fill="#86efac" stroke="${strokeCol}" stroke-width="2" />`);
-      els.push(drawTextLines(endLines, cx, y + endH / 2, 11, 14.5, '700'));
-      y += endH + 14;
+      const endH = Math.max(46, endLines.length * 15 + 18);
+      els.push(`<rect x="${cx - boxW / 2}" y="${endY}" width="${boxW}" height="${endH}" rx="12" fill="#86efac" stroke="${strokeCol}" stroke-width="2" />`);
+      els.push(drawTextLines(endLines, cx, endY + endH / 2, 11, 14.5, '700'));
+      y = endY + endH + 14;
     } else {
-      y += 4;
+      y = prevBottom + 14;
     }
 
-    return `<div class="flowchart-wrap"><svg viewBox="0 0 ${W} ${y}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(flow.start)}">${els.join('')}</svg></div>`;
+    const headerTitle = flow.title || fallbackTitle || '';
+    const isWide = W > 420;
+    return `
+      <div class="flowchart-card">
+        ${headerTitle ? `<div class="flowchart-header">${esc(headerTitle)}</div>` : ''}
+        <div class="flowchart-wrap ${isWide ? 'wide' : ''}">
+          <svg style="min-width:${isWide ? W + 'px' : '100%'}" viewBox="0 0 ${W} ${y}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(headerTitle || flow.start)}">${els.join('')}</svg>
+        </div>
+        ${isWide ? `<div class="flowchart-hint">↔ Scorri orizzontalmente per vedere tutti i rami</div>` : ''}
+      </div>
+    `;
   }
 
   function renderCardVisuals(c, defaultFlow = true) {
@@ -922,7 +979,7 @@
       </div>
       ${hasFlow ? `
         <div class="flowchart-pane" data-pane="flowchart" style="display:${initMode === 'flowchart' ? 'block' : 'none'}">
-          ${renderFlowchartSVG(c.flowchart)}
+          ${renderFlowchartSVG(c.flowchart, c.topic)}
         </div>
       ` : ''}
       ${hasSchema ? `

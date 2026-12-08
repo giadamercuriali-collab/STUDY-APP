@@ -922,21 +922,42 @@ html, body {
   border-color: rgba(239, 68, 68, 0.35);
 }
 
-.flowchart-wrap {
+.flowchart-card {
   margin-top: 10px;
-  padding: 12px 8px;
   border-radius: 14px;
   background: var(--bg);
   border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.flowchart-header {
+  padding: 10px 14px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--accent);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.flowchart-wrap {
+  padding: 10px 8px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .flowchart-wrap svg {
   width: 100%;
-  max-width: 460px;
+  max-width: 560px;
   height: auto;
   display: block;
   margin: 0 auto;
+}
+
+.flowchart-hint {
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-align: center;
+  padding: 0 10px 8px;
 }
 
 
