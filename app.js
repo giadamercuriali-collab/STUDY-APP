@@ -854,7 +854,7 @@
         }
 
         const hasBranchLabels = branches.some((b) => typeof b === 'object' && b.edge_label);
-        const branchTopY = stemEndY + (hasBranchLabels ? 26 : 14);
+        const branchTopY = stemEndY + (hasBranchLabels ? 36 : 14);
         const firstBx = margin + bw / 2;
         const lastBx = margin + (n - 1) * (bw + gap) + bw / 2;
         els.push(`<line x1="${firstBx}" y1="${stemEndY}" x2="${lastBx}" y2="${stemEndY}" stroke="${lineCol}" stroke-width="2" />`);
@@ -864,7 +864,11 @@
           const bcx = bx + bw / 2;
           els.push(drawArrow(bcx, stemEndY, bcx, branchTopY));
           if (typeof b === 'object' && b.edge_label) {
-            els.push(`<text x="${bcx}" y="${stemEndY + 13}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.8" font-weight="700" fill="var(--accent)">${esc(b.edge_label)}</text>`);
+            const blbl = String(b.edge_label);
+            const pbw = Math.min(bw - 8, Math.max(54, blbl.length * 6.1 + 14));
+            const py = stemEndY + 4;
+            els.push(`<rect x="${(bcx - pbw / 2).toFixed(1)}" y="${py}" width="${pbw.toFixed(1)}" height="18" rx="6" fill="var(--bg)" stroke="${lineCol}" stroke-width="1" />`);
+            els.push(`<text x="${bcx}" y="${py + 12.5}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.6" font-weight="700" fill="var(--accent)">${esc(blbl)}</text>`);
           }
           els.push(`<rect x="${bx.toFixed(1)}" y="${branchTopY}" width="${bw.toFixed(1)}" height="${bh}" rx="11" fill="#bae6fd" stroke="${strokeCol}" stroke-width="2" />`);
           els.push(drawTextLines(wrapped[idx], bcx, branchTopY + bh / 2, 10.4, 14, '600'));
