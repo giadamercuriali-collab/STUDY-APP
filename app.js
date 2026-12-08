@@ -761,6 +761,9 @@
   }
 
   function renderFlowchartSVG(flow, fallbackTitle) {
+    if (Array.isArray(flow)) {
+      return flow.map((f) => renderFlowchartSVG(f, fallbackTitle)).join('');
+    }
     if (!flow || !flow.start || !Array.isArray(flow.steps)) return '';
     const hasSide = flow.steps.some((st) => st.type !== 'step' && st.type !== 'split' && st.side_outcome);
     const maxBranches = Math.max(1, ...flow.steps.map((st) => (st.type === 'split' && Array.isArray(st.branches) ? st.branches.length : 1)));
@@ -970,7 +973,10 @@
   }
 
   function renderCardVisuals(c, defaultFlow = true) {
-    const hasFlow = Boolean(c.flowchart && c.flowchart.start);
+    const hasFlow = Boolean(
+      (Array.isArray(c.flowchart) && c.flowchart.length) ||
+      (c.flowchart && c.flowchart.start)
+    );
     const hasSchema = Boolean(c.schema && c.schema.length);
     if (!hasFlow && !hasSchema) return '';
     const initMode = hasFlow && defaultFlow ? 'flowchart' : hasSchema ? 'diagram' : 'flowchart';

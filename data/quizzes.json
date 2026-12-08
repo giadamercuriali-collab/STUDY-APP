@@ -13652,14 +13652,14 @@
        {
         "type": "decision",
         "edge_label": "Verifica debito",
-        "text": "Responsabilità per obbligazioni dell'ente?",
-        "side_label": "Sì (solo ente)",
-        "side_outcome": "Patrimonio ente distinto dai soci",
-        "down_label": "No"
+        "text": "Si tratta di ente non riconosciuto con obbligazioni dell'ente?",
+        "side_label": "No",
+        "side_outcome": "Responsabilità esclusiva del fondo comune dell'ente",
+        "down_label": "Sì"
        }
       ],
       "end_label": "Tutela patrimoniale",
-      "end": "Art. 38 c.c. (Responsabilità dei rappresentanti in enti non riconosciuti)"
+      "end": "Art. 38 c.c. (Responsabilità solidale dei rappresentanti)"
      }
     },
     {
@@ -13762,15 +13762,15 @@
        },
        {
         "type": "decision",
-        "edge_label": "Verifica molestie",
-        "text": "Sussistono limiti di vicinato (es. immissioni)?",
+        "edge_label": "Verifica immissioni",
+        "text": "Le immissioni superano la normale tollerabilità?",
         "side_label": "No",
-        "side_outcome": "Pieno esercizio delle facoltà",
+        "side_outcome": "Immissioni tollerabili (il vicinato deve sopportarle)",
         "down_label": "Sì"
        }
       ],
       "end_label": "Esercizio lecito",
-      "end": "Proprietà limitata da art. 844 c.c. (immissioni)"
+      "end": "Art. 844 c.c. (Cessazione e risarcimento)"
      }
     },
     {
@@ -13974,7 +13974,7 @@
       }
      ],
      "flowchart": {
-      "title": "Il Rapporto Obbligatorio",
+      "title": "Il Rapporto Obbligatorio e Principio Nominalistico",
       "start": "Vincolo giuridico tra debitore e creditore",
       "steps": [
        {
@@ -13994,14 +13994,14 @@
        {
         "type": "decision",
         "edge_label": "Obbligazione pecuniaria",
-        "text": "Principio nominalistico (art. 1277 c.c.) applicabile?",
-        "side_label": "No (valori reali)",
-        "side_outcome": "Debito indicizzato",
+        "text": "Si tratta di debito di valuta soggetto al principio nominalistico?",
+        "side_label": "No (è debito di valore)",
+        "side_outcome": "Liquidazione rapportata al valore reale del bene",
         "down_label": "Sì"
        }
       ],
       "end_label": "Estinzione",
-      "end": "Pagamento del valore nominale della moneta"
+      "end": "Pagamento del valore nominale della moneta (art. 1277 c.c.)"
      }
     },
     {
@@ -14107,14 +14107,14 @@
        {
         "type": "decision",
         "edge_label": "Verifica esattezza",
-        "text": "Prestazione parziale offerta?",
-        "side_label": "No",
-        "side_outcome": "Adempimento integrale",
+        "text": "Il creditore rifiuta la prestazione parziale offerta?",
+        "side_label": "No (accetta)",
+        "side_outcome": "Adempimento parziale satisfattivo per la quota",
         "down_label": "Sì"
        }
       ],
       "end_label": "Effetto",
-      "end": "Estinzione obbligazione e liberazione del debitore"
+      "end": "Legittimo rifiuto ex art. 1181 c.c."
      }
     },
     {
@@ -14327,14 +14327,14 @@
        {
         "type": "decision",
         "edge_label": "Effetto liberatorio",
-        "text": "Il creditore dichiara di liberare il debitore?",
+        "text": "Il creditore dichiara espressamente di liberare il vecchio debitore?",
         "side_label": "No",
-        "side_outcome": "Accollo/Delegazione cumulativa",
+        "side_outcome": "Debitore originario restano obbligato in solido (cumulo)",
         "down_label": "Sì"
        }
       ],
       "end_label": "Convergenza",
-      "end": "Sostituzione del debitore (espromissione/delegazione privativa)"
+      "end": "Liberazione del debitore originario (espromissione/delegazione/accollo privativo)"
      }
     },
     {
@@ -14663,14 +14663,14 @@
        {
         "type": "decision",
         "edge_label": "Clausole predisposte",
-        "text": "Condizioni generali (art. 1341 c.c.)",
-        "side_label": "Vessatorie",
-        "side_outcome": "Nullità se non specificamente approvate per iscritto",
-        "down_label": "Ordinarie"
+        "text": "Le condizioni generali di contratto contengono clausole vessatorie?",
+        "side_label": "No",
+        "side_outcome": "Clausole ordinarie efficaci senza approvazione",
+        "down_label": "Sì"
        }
       ],
       "end_label": "Perfezionamento",
-      "end": "Contratto concluso (art. 1325 c.c.)"
+      "end": "Necessaria specifica approvazione scritta ex art. 1341, c. 2, c.c."
      }
     },
     {
@@ -14901,14 +14901,14 @@
        {
         "type": "decision",
         "edge_label": "Condizione sospensiva impossibile",
-        "text": "Il contratto è efficace?",
+        "text": "È stata apposta una condizione sospensiva impossibile al contratto?",
         "side_label": "No",
-        "side_outcome": "Contratto nullo",
+        "side_outcome": "Condizione possibile o lecita, contratto valido o condizionato normalmente",
         "down_label": "Sì"
        }
       ],
       "end_label": "Efficacia",
-      "end": "Validità del negozio giuridico"
+      "end": "Contratto nullo (art. 1354 c.c.)"
      }
     },
     {
@@ -14996,34 +14996,19 @@
       }
      ],
      "flowchart": {
-      "title": "Elementi Essenziali e Accidentali del Contratto",
-      "start": "Accordo contrattuale tra le parti",
+      "title": "Condizione illecita o impossibile nel contratto",
+      "start": "Accordo contrattuale tra le parti con apposizione di condizione",
       "steps": [
        {
-        "type": "split",
-        "edge_label": "Analisi requisiti",
-        "branches": [
-         {
-          "edge_label": "Causa/Motivi",
-          "text": "Motivo illecito comune ed esclusivo causa nullità (art. 1345 c.c.)"
-         },
-         {
-          "edge_label": "Oggetto",
-          "text": "Deve essere possibile, lecito, determinato o determinabile (art. 1346 c.c.)"
-         }
-        ]
-       },
-       {
         "type": "decision",
-        "edge_label": "Presenza di condizione",
+        "edge_label": "Verifica vizi condizione",
         "text": "Condizione illecita o impossibile?",
         "side_label": "No",
-        "side_outcome": "Contratto efficace o sospeso",
+        "side_outcome": "Il contratto produce i suoi effetti (se condizione possibile/lecita)",
         "down_label": "Sì"
        }
       ],
-      "end_label": "Esito",
-      "end": "Nullità dell'intero contratto (se condizione sospensiva)"
+      "end": "Nullità del contratto (condizione sospensiva) o non apposta (condizione risolutiva - art. 1354 c.c.)"
      }
     },
     {
@@ -15102,36 +15087,44 @@
        "back": "Non prevale chi ha concluso il contratto per primo, bensì colui che ha trascritto per primo l'atto nei pubblici registri immobiliari, in base al principio di opponibilità (art. 2644 c.c.)."
       }
      ],
-     "flowchart": {
-      "title": "Efficacia e vicende del contratto",
-      "start": "Art. 1372 c.c.: forza di legge tra le parti",
-      "steps": [
-       {
-        "type": "split",
-        "edge_label": "Fase operativa",
-        "branches": [
-         {
-          "edge_label": "Interpretazione",
-          "text": "Ricerca comune intenzione (soggettiva) vs conservazione (oggettiva)"
-         },
-         {
-          "edge_label": "Integrazione",
-          "text": "Supplenza legale, usi o equità (art. 1374 c.c.)"
-         }
-        ]
-       },
-       {
-        "type": "decision",
-        "edge_label": "Rappresentanza",
-        "text": "Agire in nome e per conto",
-        "side_label": "Assenza procura",
-        "side_outcome": "Difetto di legittimazione (falsus procurator)",
-        "down_label": "Presenza procura"
-       }
-      ],
-      "end_label": "Produzione effetti",
-      "end": "Vincolo contrattuale efficace verso le parti"
-     }
+     "flowchart": [
+      {
+       "title": "Efficacia e vicende del contratto",
+       "start": "Art. 1372 c.c.: forza di legge tra le parti",
+       "steps": [
+        {
+         "type": "split",
+         "edge_label": "Fase operativa",
+         "branches": [
+          {
+           "edge_label": "Interpretazione",
+           "text": "Ricerca comune intenzione (soggettiva) vs conservazione (oggettiva)"
+          },
+          {
+           "edge_label": "Integrazione",
+           "text": "Supplenza legale, usi o equità (art. 1374 c.c.)"
+          }
+         ]
+        }
+       ],
+       "end": "Produzione degli effetti contrattuali"
+      },
+      {
+       "title": "Rappresentanza",
+       "start": "Agire in nome e per conto altrui",
+       "steps": [
+        {
+         "type": "decision",
+         "edge_label": "Verifica potere rappresentativo",
+         "text": "Esiste una procura valida?",
+         "side_label": "No",
+         "side_outcome": "Inefficacia del contratto per difetto di legittimazione (falsus procurator)",
+         "down_label": "Sì"
+        }
+       ],
+       "end": "Vincolo contrattuale efficace direttamente in capo al rappresentato"
+      }
+     ]
     },
     {
      "topic": "13. Efficacia del contratto. Interpretazione e integrazione. Effetti verso i terzi. Penale e caparra. Rappresentanza. Cessione del contratto. Simulazione",
@@ -15211,34 +15204,19 @@
       }
      ],
      "flowchart": {
-      "title": "Efficacia, Interpretazione e Vincoli Contrattuali",
-      "start": "Contratto perfezionato (art. 1372 c.c. - forza di legge)",
+      "title": "Interpretazione del contratto",
+      "start": "Contratto perfezionato (art. 1372 c.c.)",
       "steps": [
-       {
-        "type": "split",
-        "edge_label": "Strumenti di rafforzamento",
-        "branches": [
-         {
-          "edge_label": "Clausola penale",
-          "text": "Liquidazione forfettaria danno (art. 1382 c.c.)"
-         },
-         {
-          "edge_label": "Caparra confirmatoria",
-          "text": "Recesso e ritenzione/raddoppio (art. 1385 c.c.)"
-         }
-        ]
-       },
        {
         "type": "decision",
         "edge_label": "Interpretazione",
         "text": "Senso letterale oscuro?",
         "side_label": "No",
-        "side_outcome": "Prevale senso letterale",
+        "side_outcome": "Prevale il senso letterale (art. 1362 c.c.)",
         "down_label": "Sì"
        }
       ],
-      "end_label": "Convergenza",
-      "end": "Ricerca della comune intenzione (art. 1362 c.c.)"
+      "end": "Ricerca della comune intenzione delle parti tramite i criteri interpretativi sussidiari"
      }
     },
     {
@@ -15322,36 +15300,44 @@
        "back": "No, ai sensi dell'art. 1423 c.c. il contratto nullo non può essere convalidato, salvo che la legge disponga diversamente (è ammessa invece la conversione del contratto nullo ex art. 1424 c.c. o la nullità parziale sanata da norme imperative)."
       }
      ],
-     "flowchart": {
-      "title": "Invalidità e rescissione",
-      "start": "Vizio genetico del contratto",
-      "steps": [
-       {
-        "type": "split",
-        "edge_label": "Tipo di vizio",
-        "branches": [
-         {
-          "edge_label": "Nullità",
-          "text": "Improduttività effetti, imprescrittibile, interesse generale (art. 1418 c.c.)"
-         },
-         {
-          "edge_label": "Annullabilità",
-          "text": "Effetti precari, prescrizione 5 anni, tutela parte (art. 1425 c.c.)"
-         }
-        ]
-       },
-       {
-        "type": "decision",
-        "edge_label": "Squilibrio economico",
-        "text": "Stato di pericolo o bisogno?",
-        "side_label": "No",
-        "side_outcome": "Validità (salvo vizi volere)",
-        "down_label": "Sì"
-       }
-      ],
-      "end_label": "Esito",
-      "end": "Rescissione o conservazione (ortopedia contrattuale)"
-     }
+     "flowchart": [
+      {
+       "title": "Invalidità contrattuale",
+       "start": "Vizio genetico del contratto",
+       "steps": [
+        {
+         "type": "split",
+         "edge_label": "Tipo di vizio",
+         "branches": [
+          {
+           "edge_label": "Nullità",
+           "text": "Improduttività effetti, imprescrittibile, interesse generale (art. 1418 c.c.)"
+          },
+          {
+           "edge_label": "Annullabilità",
+           "text": "Effetti precari, prescrizione 5 anni, tutela parte (art. 1425 c.c.)"
+          }
+         ]
+        }
+       ],
+       "end": "Caducazione del vincolo contrattuale"
+      },
+      {
+       "title": "Rescissione del contratto",
+       "start": "Squilibrio contrattuale genetico",
+       "steps": [
+        {
+         "type": "decision",
+         "edge_label": "Verifica presupposti",
+         "text": "Stato di pericolo o bisogno?",
+         "side_label": "No",
+         "side_outcome": "Contratto valido (salva prova di altri vizi)",
+         "down_label": "Sì"
+        }
+       ],
+       "end": "Rescissione del contratto (art. 1447-1448 c.c.)"
+      }
+     ]
     },
     {
      "topic": "14. Nullità e annullabilità. Rescissione",
@@ -15431,33 +15417,18 @@
       }
      ],
      "flowchart": {
-      "title": "Invalidità Contrattuale: Nullità vs Annullabilità",
-      "start": "Difetto genetico del contratto",
+      "title": "Rescissione per stato di pericolo o bisogno",
+      "start": "Contratto concluso in stato di alterazione della libertà negoziale",
       "steps": [
        {
-        "type": "split",
-        "edge_label": "Tipo di vizio",
-        "branches": [
-         {
-          "edge_label": "Nullità",
-          "text": "Interessi generali, imprescrittibile, insanabile (art. 1418 c.c.)"
-         },
-         {
-          "edge_label": "Annullabilità",
-          "text": "Interessi individuali, termine 5 anni (vizi del volere)"
-         }
-        ]
-       },
-       {
         "type": "decision",
-        "edge_label": "Squilibrio economico",
+        "edge_label": "Verifica squilibrio",
         "text": "Contratto concluso in stato di pericolo o bisogno?",
         "side_label": "No",
-        "side_outcome": "Contratto valido o viziato",
+        "side_outcome": "Contratto valido (se privo di vizi del volere)",
         "down_label": "Sì"
        }
       ],
-      "end_label": "Esito",
       "end": "Rescissione del contratto (art. 1447-1448 c.c.)"
      }
     },
@@ -15764,42 +15735,19 @@
       }
      ],
      "flowchart": {
-      "title": "I principali contratti tipici e i contratti d'impresa",
-      "start": "Consenso delle parti manifestato legittimamente",
+      "title": "Vendita: vizi e garanzie",
+      "start": "Contratto di compravendita concluso",
       "steps": [
        {
-        "type": "split",
-        "edge_label": "si articola nei contratti tipici",
-        "branches": [
-         {
-          "edge_label": "Art. 1470 c.c.",
-          "text": "Compravendita: consenso traslativo o vendita obbligatoria."
-         },
-         {
-          "edge_label": "Art. 1571 c.c.",
-          "text": "Locazione: godimento di un bene non produttivo."
-         },
-         {
-          "edge_label": "Art. 1655 c.c.",
-          "text": "Appalto: obbligazione di risultato a rischio d'impresa."
-         },
-         {
-          "edge_label": "Art. 1703 c.c.",
-          "text": "Mandato: incarico di compiere atti giuridici."
-         }
-        ]
-       },
-       {
         "type": "decision",
-        "edge_label": "Verifica vizi o garanzie nella vendita",
+        "edge_label": "Verifica conformità",
         "text": "Sussistono vizi occulti o evizione?",
         "side_label": "No",
-        "side_outcome": "Nessuna responsabilità del venditore",
+        "side_outcome": "Il venditore ha adempiuto correttamente",
         "down_label": "Sì"
        }
       ],
-      "end_label": "Effetto giuridico finale",
-      "end": "Adempimento delle obbligazioni e trasferimento dei diritti"
+      "end": "Esperibilità delle azioni di garanzia (risoluzione o riduzione del prezzo)"
      }
     },
     {
@@ -20974,36 +20922,68 @@
        "back": "Le clausole di indicizzazione servono a neutralizzare il rischio di svalutazione monetaria, ancorando il valore della prestazione a indici oggettivi (es. ISTAT, oro o valuta estera) anziché al mero valore nominale."
       }
      ],
-     "flowchart": {
-      "title": "Eccessiva onerosità sopravvenuta e principio nominalistico",
-      "start": "Sopravvenienza di squilibri patrimoniali in contratti a esecuzione continuata o periodica",
-      "steps": [
-       {
-        "type": "split",
-        "edge_label": "secondo la natura del sinallagma",
-        "branches": [
-         {
-          "edge_label": "Contratti Commutativi",
-          "text": "Applicabilità della risoluzione per eventi straordinari e imprevedibili (Art. 1467 c.c.)"
-         },
-         {
-          "edge_label": "Contratti Aleatori",
-          "text": "Esclusione radicale del rimedio poichè il rischio di variazione è insito nella causa"
-         }
-        ]
-       },
-       {
-        "type": "decision",
-        "edge_label": "valutazione della controparte",
-        "text": "La parte convenuta offre la modifica equa delle condizioni contrattuali?",
-        "side_label": "No (nessuna offerta riequilibratrice)",
-        "side_outcome": "Pronuncia di risoluzione giudiziale del contratto",
-        "down_label": "Sì (Riduzione ad equità)"
-       }
-      ],
-      "end_label": "Conservazione del vincolo",
-      "end": "Salvezza del contratto modificato ed estinzione dei debiti pecuniari al valore nominale (Art. 1277 c.c.)"
-     }
+     "flowchart": [
+      {
+       "title": "Risoluzione del contratto per eccessiva onerosità sopravvenuta",
+       "start": "Sopravvenienza di straordinari ed imprevedibili squilibri patrimoniali (Art. 1467 c.c.)",
+       "steps": [
+        {
+         "type": "split",
+         "edge_label": "in base alla natura del contratto",
+         "branches": [
+          {
+           "edge_label": "Contratti Commutativi",
+           "text": "Applicabilità della risoluzione per eventi straordinari e imprevedibili (Art. 1467 c.c.)"
+          },
+          {
+           "edge_label": "Contratti Aleatori",
+           "text": "Esclusione radicale del rimedio poichè il rischio di variazione è insito nella causa"
+          }
+         ]
+        },
+        {
+         "type": "decision",
+         "edge_label": "valutazione della controparte",
+         "text": "La parte convenuta offre la modifica equa delle condizioni contrattuali?",
+         "side_label": "No (nessuna offerta riequilibratrice)",
+         "side_outcome": "Pronuncia di risoluzione giudiziale del contratto",
+         "down_label": "Sì (Riduzione ad equità)"
+        }
+       ],
+       "end_label": "Conservazione del vincolo",
+       "end": "Salvezza del contratto modificato e ricondotto ad equità"
+      },
+      {
+       "title": "Principio nominalistico nelle obbligazioni pecuniarie",
+       "start": "Adempimento delle obbligazioni aventi ad oggetto una somma di denaro (Art. 1277 c.c.)",
+       "steps": [
+        {
+         "type": "split",
+         "edge_label": "distinzione dei debiti pecuniari",
+         "branches": [
+          {
+           "edge_label": "Debiti di Valuta",
+           "text": "Estinzione al valore nominale della moneta avente corso legale"
+          },
+          {
+           "edge_label": "Debiti di Valore",
+           "text": "Rivalutazione della somma in base al valore reale del bene (es. risarcimento del danno)"
+          }
+         ]
+        },
+        {
+         "type": "decision",
+         "edge_label": "clausole di salvaguardia",
+         "text": "Le parti hanno previsto clausole di adeguamento monetario (es. clausola ISTAT)?",
+         "side_label": "No",
+         "side_outcome": "Estinzione del debito al valore nominale originario nonostante la svalutazione",
+         "down_label": "Sì"
+        }
+       ],
+       "end_label": "Adeguamento monetario",
+       "end": "Rivalutazione del debito pecuniario in base all'indice concordato"
+      }
+     ]
     },
     {
      "topic": "La risoluzione del contratto per impossibilità sopravvenuta della prestazione",
@@ -21187,36 +21167,68 @@
        "back": "La risoluzione ha effetto retroattivo tra le parti, salvo il caso di contratti a esecuzione continuata o periodica. Comporta l'obbligo di restituzione delle prestazioni già eseguite (tutele restitutorie)."
       }
      ],
-     "flowchart": {
-      "title": "Azioni a difesa della proprietà e rimedi contrattuali",
-      "start": "Lesione del diritto dominicale o sinallagmatico",
-      "steps": [
-       {
-        "type": "split",
-        "edge_label": "si distingue in base alla tutela",
-        "branches": [
-         {
-          "edge_label": "Art. 948 c.c.",
-          "text": "Azione di rivendicazione: imprescrittibile, contro possessore/detentore"
-         },
-         {
-          "edge_label": "Art. 1460 c.c.",
-          "text": "Eccezione d'inadempimento: rifiuto temporaneo della propria prestazione"
-         }
-        ]
-       },
-       {
-        "type": "decision",
-        "edge_label": "valutazione della gravità",
-        "text": "L'inadempimento ha scarsa importanza (art. 1455 c.c.)?",
-        "side_label": "Sì",
-        "side_outcome": "Impossibilità di pronunciare la risoluzione; solo risarcimento",
-        "down_label": "No"
-       }
-      ],
-      "end_label": "Effetti restitutori",
-      "end": "Risoluzione con efficacia retroattiva e obbligo di restituzione delle prestazioni"
-     }
+     "flowchart": [
+      {
+       "title": "Azioni a difesa della proprietà: l'azione di rivendicazione",
+       "start": "Lesione del diritto dominicale mediante privazione del possesso",
+       "steps": [
+        {
+         "type": "split",
+         "edge_label": "caratteristiche dell'azione ex art. 948 c.c.",
+         "branches": [
+          {
+           "edge_label": "Imprescrittibilità",
+           "text": "L'azione di rivendicazione non si prescrive, salvi gli effetti dell'usucapione"
+          },
+          {
+           "edge_label": "Legittimazione passiva",
+           "text": "Azione petitoria esercitabile contro chiunque possiede o detiene la cosa"
+          }
+         ]
+        },
+        {
+         "type": "decision",
+         "edge_label": "onere probatorio",
+         "text": "L'attore fornisce la prova rigorosa del diritto di proprietà (probatio diabolica)?",
+         "side_label": "No",
+         "side_outcome": "Rigetto della domanda per mancato assolvimento dell'onere della prova",
+         "down_label": "Sì"
+        }
+       ],
+       "end_label": "Tutela reale",
+       "end": "Condanna del convenuto alla restituzione della cosa in favore del proprietario"
+      },
+      {
+       "title": "Rimedi contrattuali: eccezione di inadempimento e risoluzione",
+       "start": "Lesione del rapporto sinallagmatico nei contratti a prestazioni corrispettive",
+       "steps": [
+        {
+         "type": "split",
+         "edge_label": "strumenti di reazione all'inadempimento",
+         "branches": [
+          {
+           "edge_label": "Art. 1460 c.c.",
+           "text": "Eccezione d'inadempimento: rifiuto temporaneo di adempiere la propria prestazione"
+          },
+          {
+           "edge_label": "Art. 1453 c.c.",
+           "text": "Domanda di risoluzione per scioglimento definitivo del vincolo"
+          }
+         ]
+        },
+        {
+         "type": "decision",
+         "edge_label": "valutazione della gravità",
+         "text": "L'inadempimento ha scarsa importanza (art. 1455 c.c.)?",
+         "side_label": "Sì",
+         "side_outcome": "Impossibilità di pronunciare la risoluzione; solo risarcimento",
+         "down_label": "No"
+        }
+       ],
+       "end_label": "Effetti restitutori",
+       "end": "Risoluzione con efficacia retroattiva e obbligo di restituzione delle prestazioni"
+      }
+     ]
     },
     {
      "topic": "I contratti B2B e B2C, la forma dei contratti e l'interpretazione dei contratti nei sistemi giuridici diversi (es. Emirati Arabi e mondo anglosassone)",
@@ -38681,44 +38693,17 @@
       }
      ],
      "flowchart": {
-      "title": "L'ordinamento dell'Unione Europea e il sistema delle fonti",
-      "start": "Trattati istitutivi di Roma e processo di integrazione sovranazionale",
+      "title": "Verifica di competenza dell'Unione Europea ex art. 5 TUE",
+      "start": "Verifica di competenza ex art. 5 TUE",
       "steps": [
-       {
-        "type": "split",
-        "edge_label": "Gerarchia dell'ordinamento UE",
-        "branches": [
-         {
-          "edge_label": "Fonti originarie",
-          "text": "TUE, TFUE e Carta dei Diritti Fondamentali (art. 6 TUE)"
-         },
-         {
-          "edge_label": "Fonti derivate",
-          "text": "Atti normativi vincolanti e non vincolanti (art. 288 TFUE)"
-         }
-        ]
-       },
-       {
-        "type": "split",
-        "edge_label": "Distinzione atti vincolanti ex art. 288 TFUE",
-        "branches": [
-         {
-          "edge_label": "Regolamenti",
-          "text": "Portata generale, obbligatori e direttamente applicabili"
-         },
-         {
-          "edge_label": "Direttive",
-          "text": "Vincolano sullo scopo, richiedono atto di recepimento statale"
-         }
-        ]
-       },
        {
         "type": "decision",
         "edge_label": "Verifica competenza ex art. 5 TUE",
-        "text": "Trattasi di competenza non esclusiva dell'Unione?",
-        "side_label": "No",
-        "side_outcome": "Applica solo principio di proporzionalità",
-        "down_label": "Sì"
+        "text": "Trattasi di competenza esclusiva o non esclusiva dell'Unione?",
+        "side_label": "Esclusiva",
+        "side_outcome": "L'Unione può legiferare autonomamente, applicando il principio di sussidiarietà in via residuale",
+        "down_label": "Concorrente o di sostegno",
+        "text_down": "Si applicano i principi di sussidiarietà e proporzionalità (art. 5 TUE)"
        }
       ],
       "end_label": "Adozione degli atti",
@@ -38917,50 +38902,64 @@
        "back": "Sì, l'ordinamento gli riconosce un nucleo inviolabile di diritti umani, la tutela giurisdizionale e i diritti sociali urgenti (cure sanitarie e istruzione)."
       }
      ],
-     "flowchart": {
-      "title": "La tutela della persona e i diritti fondamentali",
-      "start": "Riconoscimento dei diritti inviolabili dell'uomo (art. 2 Cost.)",
-      "steps": [
-       {
-        "type": "split",
-        "edge_label": "Matrice dei principi supremi",
-        "branches": [
-         {
-          "edge_label": "Principio personalista e pluralista",
-          "text": "Garanzia delle libertà e formazioni sociali con doveri inderogabili"
-         },
-         {
-          "edge_label": "Principio di eguaglianza (art. 3)",
-          "text": "Eguaglianza formale (co. 1) e sostanza promozionale (co. 2)"
-         }
-        ]
-       },
-       {
-        "type": "decision",
-        "edge_label": "Sindacato della Corte Costituzionale ex art. 3",
-        "text": "Sussiste una disparità di trattamento priva di giustificazione apprezzabile?",
-        "side_label": "No",
-        "side_outcome": "Norma conforme al principio di ragionevolezza",
-        "down_label": "Sì"
-       },
-       {
-        "type": "split",
-        "edge_label": "Acquisto della cittadinanza (l. 91/1992)",
-        "branches": [
-         {
-          "edge_label": "Criterio principale",
-          "text": "Ius sanguinis per filiazione da cittadino"
-         },
-         {
-          "edge_label": "Criteri derivati",
-          "text": "Naturalizzazione, beneficio di legge ed estensione familiare"
-         }
-        ]
-       }
-      ],
-      "end_label": "Esito del giudizio",
-      "end": "Dichiarazione di illegittimità costituzionale per violazione dell'art. 3 Cost."
-     }
+     "flowchart": [
+      {
+       "title": "Diritti inviolabili ed eguaglianza (artt. 2-3 Cost.)",
+       "start": "Tutela della persona nell'ordinamento (artt. 2 e 3 Cost.)",
+       "steps": [
+        {
+         "type": "split",
+         "edge_label": "Principi costituzionali portanti",
+         "branches": [
+          {
+           "edge_label": "Art. 2 Cost.",
+           "text": "Principio personalista, pluralista e doveri inderogabili di solidarietà"
+          },
+          {
+           "edge_label": "Art. 3 Cost.",
+           "text": "Eguaglianza formale (co. 1) e sostanziale / azioni positive (co. 2)"
+          }
+         ]
+        },
+        {
+         "type": "decision",
+         "edge_label": "Giudizio di ragionevolezza (art. 3 Cost.)",
+         "text": "Sussiste una disparità di trattamento priva di giustificazione ragionevole?",
+         "side_label": "Sì",
+         "side_outcome": "Illegittimità costituzionale della norma ex art. 3 Cost.",
+         "down_label": "No"
+        }
+       ],
+       "end_label": "Esito del sindacato",
+       "end": "Norma conforme a Costituzione (differenziazione ragionevole e proporzionata)"
+      },
+      {
+       "title": "Acquisto della cittadinanza italiana (l. 91/1992)",
+       "start": "Disciplina dello status civitatis (l. 91/1992)",
+       "steps": [
+        {
+         "type": "split",
+         "edge_label": "Modalità di acquisto",
+         "branches": [
+          {
+           "edge_label": "Per nascita",
+           "text": "Ius sanguinis (genitore italiano) e ius soli residuale (ignoti/apolidi)"
+          },
+          {
+           "edge_label": "Per beneficio / estensione",
+           "text": "Matrimonio con cittadino italiano o adozione"
+          },
+          {
+           "edge_label": "Naturalizzazione",
+           "text": "Concessione per residenza legale (4 anni UE, 10 anni extra-UE)"
+          }
+         ]
+        }
+       ],
+       "end_label": "Effetto giuridico",
+       "end": "Acquisto della cittadinanza italiana (e conseguente cittadinanza UE ex art. 20 TFUE)"
+      }
+     ]
     },
     {
      "topic": "Cap. VIII — Il catalogo dei diritti",
@@ -39393,25 +39392,17 @@
       }
      ],
      "flowchart": {
-      "title": "Il Parlamento: struttura, funzioni e iter legislativo (Cap. XI)",
-      "start": "Bicameralismo paritario: Camera (400) e Senato (200 + a vita) (art. 55 Cost.)",
+      "title": "Iter legislativo e riserva d'Assemblea",
+      "start": "Iniziativa legislativa ex art. 71 Cost.",
       "steps": [
-       {
-        "type": "split",
-        "edge_label": "Esercizio delle 3 funzioni",
-        "branches": [
-         "Funzione legislativa (artt. 70-74 Cost.)",
-         "Indirizzo politico: fiducia, mozioni, bilancio (art. 81)",
-         "Controllo e informazione: interrogazioni, interpellanze, inchieste (art. 82)"
-        ]
-       },
        {
         "type": "decision",
         "edge_label": "Iter legislativo (iniziativa ex art. 71 Cost.)",
         "text": "Materia con riserva d'Assemblea (art. 72.4)?",
-        "side_label": "Sì",
-        "side_outcome": "Procedimento ordinario obbligatorio (sede referente)",
-        "down_label": "No (ammessa sede redigente o legislativa)"
+        "side_label": "No",
+        "side_outcome": "Ammessa l'approvazione in sede deliberante (o legislativa) o redigente da parte della Commissione",
+        "down_label": "Sì",
+        "text_down": "Procedimento ordinario obbligatorio in sede referente con approvazione articolo per articolo"
        }
       ],
       "end_label": "Doppio voto conforme (navette)",
@@ -39997,30 +39988,17 @@
       }
      ],
      "flowchart": {
-      "title": "La Giustizia Costituzionale",
-      "start": "Verifica di conformità delle fonti primarie alla Costituzione rigida",
+      "title": "Filtro di ammissibilità del giudice a quo nel giudizio incidentale",
+      "start": "Accesso alla Corte Costituzionale in via incidentale",
       "steps": [
-       {
-        "type": "split",
-        "edge_label": "Modalità d'accesso alla Corte Costituzionale (15 giudici)",
-        "branches": [
-         {
-          "edge_label": "Via incidentale",
-          "text": "Sollevata da un giudice a quo nel corso di un processo reale"
-         },
-         {
-          "edge_label": "Via principale",
-          "text": "Ricorso diretto Stato/Regione su competenze legislative (art. 127)"
-         }
-        ]
-       },
        {
         "type": "decision",
         "edge_label": "Filtro di ammissibilità del giudice a quo",
-        "text": "La questione è non manifestamente infondata e rilevante nel processo?",
+        "text": "La questione è non manifestamente infondata e rilevante nel giudizio principale?",
         "side_label": "No",
-        "side_outcome": "Ordinanza di reiezione del giudice di merito senza rinvio alla Corte",
-        "down_label": "Sì"
+        "side_outcome": "Ordinanza di manifesta infondatezza e rigetto della questione con prosecuzione del processo principale",
+        "down_label": "Sì",
+        "text_down": "Ordinanza di rimessione e trasmissione degli atti alla Corte Costituzionale"
        }
       ],
       "end_label": "Pronuncia della Corte",
@@ -40201,7 +40179,7 @@
       }
      ],
      "flowchart": {
-      "title": "Ordinamento Statale e Gerarchia delle Fonti",
+      "title": "Natura della Costituzione e Procedimento di Revisione",
       "start": "Pluralità degli ordinamenti giuridici",
       "steps": [
        {
@@ -40221,9 +40199,9 @@
        {
         "type": "decision",
         "edge_label": "Natura Costituzione",
-        "text": "Costituzione rigida?",
+        "text": "La Costituzione è rigida?",
         "side_label": "No",
-        "side_outcome": "Modificabile con legge ordinaria",
+        "side_outcome": "Costituzione flessibile, modificabile con legge ordinaria",
         "down_label": "Sì"
        }
       ],
@@ -40422,7 +40400,7 @@
       }
      ],
      "flowchart": {
-      "title": "Sovranità Statale e Stato Moderno",
+      "title": "Evoluzione e Limiti della Sovranità Statale",
       "start": "Trattato di Westfalia (1648)",
       "steps": [
        {
@@ -40442,14 +40420,14 @@
        {
         "type": "decision",
         "edge_label": "Attualità",
-        "text": "Limiti da globalizzazione/UE?",
+        "text": "Sussistono limiti derivanti da globalizzazione e ordinamento UE?",
         "side_label": "No",
-        "side_outcome": "Sovranità assoluta",
+        "side_outcome": "Mantenimento della sovranità assoluta e incondizionata",
         "down_label": "Sì"
        }
       ],
       "end_label": "Sintesi",
-      "end": "Sovranità limitata e condivisa"
+      "end": "Affermazione del principio di sovranità limitata, condivisa e partecipata"
      }
     },
     {
@@ -40520,7 +40498,7 @@
       }
      ],
      "flowchart": {
-      "title": "Genesi e Tipologie di Stato",
+      "title": "Tipologie e Modelli Storici di Stato",
       "start": "Organizzazione su territorio e popolo",
       "steps": [
        {
@@ -40540,14 +40518,14 @@
        {
         "type": "decision",
         "edge_label": "Modello",
-        "text": "Stato liberale?",
+        "text": "Il modello storico adotta i principi dello Stato liberale?",
         "side_label": "No",
-        "side_outcome": "Stato assoluto",
+        "side_outcome": "Configurazione di uno Stato assoluto o autoritario",
         "down_label": "Sì"
        }
       ],
       "end_label": "Esito",
-      "end": "Stato di diritto e costituzionalismo"
+      "end": "Consolidamento dello Stato di diritto e del costituzionalismo"
      }
     },
     {
@@ -41388,15 +41366,15 @@
        },
        {
         "type": "decision",
-        "edge_label": "Tipo di fonte esterna",
-        "text": "Trattasi di norma consuetudinaria non scritta?",
+        "edge_label": "Tipo di norma internazionale",
+        "text": "Trattasi di norma consuetudinaria (art. 10 Cost.)?",
         "side_label": "No",
-        "side_outcome": "Necessita di ordine di esecuzione speciale (art. 10 Cost. escluso)",
+        "side_outcome": "Necessita di ordine di esecuzione tramite trattato",
         "down_label": "Sì"
        }
       ],
-      "end_label": "salaguardia costituzionale",
-      "end": "Applicazione dei controlimiti contro violazioni dei principi fondamentali"
+      "end_label": "adattamento automatico",
+      "end": "Ingresso immediato e permanente nel diritto interno"
      }
     },
     {
@@ -41468,36 +41446,54 @@
        "back": "L'autonomia privata incontra il limite invalicabile delle norme imperative, dell'ordine pubblico e del buon costume, pena la nullità del contratto o del negozio giuridico posto in essere."
       }
      ],
-     "flowchart": {
-      "title": "Introduzione al Diritto Costituzionale e alle Fonti",
-      "start": "Insorgenza di una controversia o esigenza di regolazione sociale",
-      "steps": [
-       {
-        "type": "split",
-        "edge_label": "si suddivide in",
-        "branches": [
-         {
-          "edge_label": "Diritto Pubblico",
-          "text": "Organizzazione statale, poteri e interessi collettivi"
-         },
-         {
-          "edge_label": "Diritto Privato",
-          "text": "Autonomia negoziale e parità tra i soggetti"
-         }
-        ]
-       },
-       {
-        "type": "decision",
-        "edge_label": "Controllo di validità",
-        "text": "Il contratto viola norme imperative o ordine pubblico (art. 1343 c.c.)?",
-        "side_label": "No",
-        "side_outcome": "Validità ed efficacia dell'autonomia contrattuale privata",
-        "down_label": "Sì"
-       }
-      ],
-      "end_label": "risoluzione antinomie",
-      "end": "Applicazione del criterio di specialità e delle fonti non scritte"
-     }
+     "flowchart": [
+      {
+       "title": "Introduzione al Diritto Pubblico e Costituzionale",
+       "start": "Insorgenza di una controversia o esigenza di regolazione sociale",
+       "steps": [
+        {
+         "type": "split",
+         "edge_label": "si suddivide in",
+         "branches": [
+          {
+           "edge_label": "Diritto Pubblico",
+           "text": "Organizzazione statale, poteri e interessi collettivi"
+          },
+          {
+           "edge_label": "Diritto Privato",
+           "text": "Autonomia negoziale e parità tra i soggetti"
+          }
+         ]
+        },
+        {
+         "type": "decision",
+         "edge_label": "Natura della controversia",
+         "text": "La controversia riguarda l'esercizio di pubblici poteri?",
+         "side_label": "No",
+         "side_outcome": "Competenza del giudice ordinario",
+         "down_label": "Sì"
+        }
+       ],
+       "end_label": "giurisdizione",
+       "end": "Deportazione della controversia al giudice amministrativo"
+      },
+      {
+       "title": "Controllo di Validità del Contratto",
+       "start": "Stipulazione di un contratto tra privati",
+       "steps": [
+        {
+         "type": "decision",
+         "edge_label": "Controllo di validità",
+         "text": "Il contratto viola norme imperative o ordine pubblico (art. 1343 c.c.)?",
+         "side_label": "No",
+         "side_outcome": "Validità ed efficacia dell'autonomia contrattuale privata",
+         "down_label": "Sì"
+        }
+       ],
+       "end_label": "sanzione civilistica",
+       "end": "Nullità del contratto per illiceità della causa o dell'oggetto"
+      }
+     ]
     },
     {
      "topic": "L'evoluzione del diritto internazionale e la sua incidenza sull'ordinamento italiano rispetto ai trattati.",
@@ -41597,8 +41593,8 @@
         "down_label": "Sì"
        }
       ],
-      "end_label": "efficacia sistemica",
-      "end": "CEDU come norma interposta ex art. 117 Cost. nel giudizio di costituzionalità"
+      "end_label": "controllo di costituzionalità",
+      "end": "Sollevamento della questione di legittimità costituzionale per violazione dell'art. 117 comma 1 Cost."
      }
     },
     {
@@ -41678,36 +41674,54 @@
        "back": "La completezza assicura che non vi siano vuoti normativi irrisolvibili; le lacune vengono colmate mediante strumenti come l'analogia legis, l'analogia iuris e l'interpretazione sistematica o teleologica."
       }
      ],
-     "flowchart": {
-      "title": "Specificità della Regola Giuridica e Requisiti dell'Ordinamento",
-      "start": "Esigenza di convivenza pacifica in una organizzazione sociale",
-      "steps": [
-       {
-        "type": "split",
-        "edge_label": "produce",
-        "branches": [
-         {
-          "edge_label": "Regola Giuridica",
-          "text": "Finalizzata alla coesistenza coattiva e ordinata"
-         },
-         {
-          "edge_label": "Regola Morale",
-          "text": "Orientata alla coscienza individuale e al giudizio etico"
-         }
-        ]
-       },
-       {
-        "type": "decision",
-        "edge_label": "Controllo strutturale",
-        "text": "L'ordinamento presenta lacune normative o antinomie?",
-        "side_label": "No",
-        "side_outcome": "L'ordinamento risulta completo, coerente ed unitario",
-        "down_label": "Sì"
-       }
-      ],
-      "end_label": "integrazione",
-      "end": "Colmatura delle lacune tramite analogia e interpretazione sistematica"
-     }
+     "flowchart": [
+      {
+       "title": "Specificità della Regola Giuridica",
+       "start": "Esigenza di convivenza pacifica in una organizzazione sociale",
+       "steps": [
+        {
+         "type": "split",
+         "edge_label": "produce",
+         "branches": [
+          {
+           "edge_label": "Regola Giuridica",
+           "text": "Finalizzata alla coesistenza coattiva e ordinata"
+          },
+          {
+           "edge_label": "Regola Morale",
+           "text": "Orientata alla coscienza individuale e al giudizio etico"
+          }
+         ]
+        },
+        {
+         "type": "decision",
+         "edge_label": "Carattere della sanzione",
+         "text": "La violazione comporta una sanzione istituzionalizzata e coercibile?",
+         "side_label": "No",
+         "side_outcome": "Trattasi di mera regola sociale o morale priva di coattività",
+         "down_label": "Sì"
+        }
+       ],
+       "end_label": "qualificazione",
+       "end": "Applicazione della sanzione giuridica prevista dall'ordinamento"
+      },
+      {
+       "title": "Completezza e Integrazione dell'Ordinamento",
+       "start": "Rilevazione di una fattispecie non regolata espressamente",
+       "steps": [
+        {
+         "type": "decision",
+         "edge_label": "Controllo strutturale",
+         "text": "L'ordinamento presenta lacune normative o antinomie?",
+         "side_label": "No",
+         "side_outcome": "L'ordinamento risulta completo, coerente ed unitario",
+         "down_label": "Sì"
+        }
+       ],
+       "end_label": "integrazione",
+       "end": "Colmatura delle lacune tramite analogia e interpretazione sistematica"
+      }
+     ]
     },
     {
      "topic": "Ordinamento giuridico e Costituzioni",
@@ -41810,8 +41824,8 @@
         "down_label": "Sì"
        }
       ],
-      "end_label": "fondazione statale",
-      "end": "Attuazione del potere costituente originario rispetto ai poteri costituiti"
+      "end_label": "forza normativa",
+      "end": "Prevalenza della Costituzione rigida sulla legge ordinaria tramite sindacato di legittimità"
      }
     },
     {
@@ -41893,8 +41907,8 @@
       }
      ],
      "flowchart": {
-      "title": "Procedimento Legislativo Ordinario e Costituzionale",
-      "start": "Presentazione di un disegno o proposta di legge",
+      "title": "Procedimento Legislativo Costituzionale",
+      "start": "Presentazione di un disegno o proposta di legge costituzionale",
       "steps": [
        {
         "type": "split",
@@ -41915,12 +41929,12 @@
         "edge_label": "Verifica seconda votazione",
         "text": "Si raggiunge la maggioranza dei due terzi in seconda delibera?",
         "side_label": "No",
-        "side_outcome": "Richiesta eventuale di referendum confermativo",
+        "side_outcome": "Richiesta eventuale di referendum confermativo (maggioranza assoluta)",
         "down_label": "Sì"
        }
       ],
-      "end_label": "promulgazione",
-      "end": "Pubblicazione ed entrata in vigore della legge costituzionale"
+      "end_label": "promulgazione diretta",
+      "end": "Promulgazione e pubblicazione senza necessità di referendum confermativo"
      }
     },
     {
@@ -42028,7 +42042,7 @@
        }
       ],
       "end_label": "esito applicativo",
-      "end": "Prevalenza della fonte competente con forza attiva e passiva"
+      "end": "Applicazione del criterio della competenza con conseguente annullamento o disapplicazione della fonte incompetente"
      }
     },
     {
@@ -42431,15 +42445,15 @@
        },
        {
         "type": "decision",
-        "edge_label": "Controllo CEDU",
+        "edge_label": "Controllo di costituzionalità",
         "text": "La norma pattizia contrasta con la Costituzione?",
-        "side_label": "Sì",
-        "side_outcome": "Esclusione della norma interposta (art. 117 Cost.).",
-        "down_label": "No"
+        "side_label": "No",
+        "side_outcome": "Piena produzione di effetti giuridici nell'ordinamento italiano.",
+        "down_label": "Sì"
        }
       ],
       "end_label": "Efficacia interna",
-      "end": "Piena produzione di effetti giuridici nell'ordinamento italiano."
+      "end": "Esclusione della norma interposta ed eventuale declaratoria di incostituzionalità della legge di esecuzione (art. 117 Cost.)."
      }
     },
     {
@@ -42819,12 +42833,12 @@
         "edge_label": "Clausole aperte",
         "text": "Emergono nuove istanze di tutela sociale?",
         "side_label": "No",
-        "side_outcome": "Applicazione rigida del testo originario.",
+        "side_outcome": "Applicazione del catalogo dei diritti esistenti senza ampliamento.",
         "down_label": "Sì"
        }
       ],
       "end_label": "Evoluzione",
-      "end": "Riconoscimento di nuovi diritti ex art. 2 e 3 Cost."
+      "end": "Riconoscimento di nuovi diritti ex art. 2 e 3 Cost. mediante interpretazione evolutiva"
      }
     },
     {
@@ -43747,36 +43761,68 @@
        "back": "Si è passati da un modello di 'Stato imprenditore' (con forte intervento diretto e imprese pubbliche) a una fase di privatizzazioni, in cui lo Stato dismette la gestione diretta per assumere un ruolo di regolazione e garanzia della concorrenza nel mercato."
       }
      ],
-     "flowchart": {
-      "title": "Cittadinanza, Uguaglianza sostanziale e Diritti economici",
-      "start": "Status di cittadinanza (prevalenza ius sanguinis)",
-      "steps": [
-       {
-        "type": "split",
-        "edge_label": "Attuazione costituzionale",
-        "branches": [
-         {
-          "edge_label": "Uguaglianza (Art. 3)",
-          "text": "Rimozione attiva degli ostacoli economico-sociali"
-         },
-         {
-          "edge_label": "Economia (Artt. 41-42)",
-          "text": "Proprietà privata e impresa soggette a funzione sociale"
-         }
-        ]
-       },
-       {
-        "type": "decision",
-        "edge_label": "Controllo di ragionevolezza",
-        "text": "La norma differenzia situazioni eguali senza giustificazione?",
-        "side_label": "No",
-        "side_outcome": "Trattamento normativo costituzionalmente legittimo",
-        "down_label": "Sì"
-       }
-      ],
-      "end_label": "Modello economico-sociale",
-      "end": "Transizione dallo Stato imprenditore alla regolazione pubblica del mercato"
-     }
+     "flowchart": [
+      {
+       "title": "Cittadinanza e legge del 1992",
+       "start": "Status di cittadinanza (prevalenza ius sanguinis)",
+       "steps": [
+        {
+         "type": "split",
+         "edge_label": "attuazione",
+         "branches": [
+          {
+           "edge_label": "Criterio Primario",
+           "text": "Ius sanguinis"
+          },
+          {
+           "edge_label": "Legge n. 91/1992",
+           "text": "Quadro normativo sulla cittadinanza"
+          }
+         ]
+        },
+        {
+         "type": "decision",
+         "edge_label": "Verifica flussi",
+         "text": "Il criterio risponde adeguatamente alle seconde generazioni?",
+         "side_label": "Sì",
+         "side_outcome": "Mantenimento dello status quo normativo.",
+         "down_label": "No"
+        }
+       ],
+       "end_label": "Criticità",
+       "end": "Dibattito sui limiti temporali e di discendenza jure sanguinis."
+      },
+      {
+       "title": "Uguaglianza sostanziale e Diritti economici",
+       "start": "Principio di uguaglianza (Art. 3 Cost.)",
+       "steps": [
+        {
+         "type": "split",
+         "edge_label": "attuazione costituzionale",
+         "branches": [
+          {
+           "edge_label": "Uguaglianza",
+           "text": "Rimozione attiva degli ostacoli economico-sociali"
+          },
+          {
+           "edge_label": "Economia",
+           "text": "Proprietà privata e impresa soggette a funzione sociale"
+          }
+         ]
+        },
+        {
+         "type": "decision",
+         "edge_label": "Controllo di ragionevolezza",
+         "text": "La norma differenzia situazioni eguali senza giustificazione?",
+         "side_label": "No",
+         "side_outcome": "Trattamento normativo costituzionalmente legittimo",
+         "down_label": "Sì"
+        }
+       ],
+       "end_label": "Modello economico-sociale",
+       "end": "Transizione dallo Stato imprenditore alla regolazione pubblica del mercato"
+      }
+     ]
     },
     {
      "topic": "Concetti fondamentali dell'ordinamento giuridico, nascita e forme dello Stato",
@@ -44678,7 +44724,7 @@
        }
       ],
       "end_label": "esito applicativo",
-      "end": "Rispetto del nucleo duro e criterio di proporzionalità"
+      "end": "Applicazione del criterio di proporzionalità e bilanciamento degli interessi costituzionali"
      }
     },
     {
@@ -45254,7 +45300,7 @@
      ],
      "flowchart": {
       "title": "Revisione Costituzionale (Art. 138)",
-      "start": "Proposta di legge di revisione",
+      "start": "Proposta di legge di revisione costituzionale",
       "steps": [
        {
         "type": "split",
@@ -45272,15 +45318,15 @@
        },
        {
         "type": "decision",
-        "edge_label": "Maggioranza assoluta (< 2/3)?",
-        "text": "Richiesta Referendum confermativo?",
-        "side_label": "No (2/3 raggiunti)",
-        "side_outcome": "Promulgazione legge di revisione",
-        "down_label": "Sì"
+        "edge_label": "Maggioranza raggiunta",
+        "text": "Raggiunta la maggioranza dei due terzi in seconda votazione?",
+        "side_label": "Sì",
+        "side_outcome": "Promulgazione diretta della legge di revisione senza referendum",
+        "down_label": "No"
        }
       ],
       "end_label": "esito vincolante",
-      "end": "Limite invalicabile: forma repubblicana (Art. 139 Cost.)"
+      "end": "Pubblicazione ed eventuale richiesta di referendum confermativo (maggioranza assoluta)"
      }
     },
     {
@@ -45358,20 +45404,20 @@
       }
      ],
      "flowchart": {
-      "title": "Il procedimento legislativo e la promulgazione delle leggi",
-      "start": "Iniziativa legislativa (Governo, parlamentari e soggetti abilitati, art. 71 Cost.)",
+      "title": "Il procedimento legislativo e il controllo presidenziale",
+      "start": "Approvazione del testo legislativo identico da parte delle Camere",
       "steps": [
        {
         "type": "split",
-        "edge_label": "attraverso l'",
+        "edge_label": "fasi finali",
         "branches": [
          {
-          "edge_label": "Approvazione",
-          "text": "Esame e voto identico (navette) delle Camere (artt. 70, 72 Cost.)"
+          "edge_label": "Controllo",
+          "text": "Esame formale e sostanziale da parte del Capo dello Stato"
          },
          {
-          "edge_label": "Accelerazione",
-          "text": "Uso del voto di fiducia per blindare il testo governativo"
+          "edge_label": "Trasmittente",
+          "text": "Invio del testo approvato per la promulgazione"
          }
         ]
        },
@@ -45384,8 +45430,8 @@
         "down_label": "Sì"
        }
       ],
-      "end_label": "entrata in vigore",
-      "end": "Rinvio motivato alle Camere (superabile con nuovo voto) e vacatio legis"
+      "end_label": "esito del controllo",
+      "end": "Rinvio motivato alle Camere con messaggio motivato (art. 74 Cost.)"
      }
     },
     {
@@ -53566,50 +53612,60 @@
        "back": "È la controprestazione o il corrispettivo. Rappresenta un elemento di valore essenziale nei 'simple contracts' di Common Law affinché il contratto sia vincolante."
       }
      ],
-     "flowchart": {
-      "title": "Scioglimento del contratto e tipologie di soggetti societari",
-      "start": "Sopravvenienza di evento interferente durante l'esecuzione contrattuale",
-      "steps": [
-       {
-        "type": "decision",
-        "edge_label": "impossibilità o alterazione del valore",
-        "text": "L'evento imprevedibile distrugge lo scopo principale del contratto?",
-        "side_label": "No",
-        "side_outcome": "Inadempimento imputabile (Breach) con responsabilità della parte",
-        "down_label": "Sì"
-       },
-       {
-        "type": "split",
-        "edge_label": "modalità di scioglimento (Discharge of Contract)",
-        "branches": [
-         {
-          "edge_label": "Performance / Agreement",
-          "text": "Adempimento o mutuo consenso delle parti stipulanti"
-         },
-         {
-          "edge_label": "Frustration / Breach",
-          "text": "Scioglimento per impossibilità sopravvenuta o inadempimento"
-         }
-        ]
-       },
-       {
-        "type": "split",
-        "edge_label": "classificazione del soggetto giuridico coinvolto",
-        "branches": [
-         {
-          "edge_label": "Corporation Aggregate",
-          "text": "Persona giuridica con pluralità di membri (es. Limited Liability Co.)"
-         },
-         {
-          "edge_label": "Corporation Sole",
-          "text": "Persona giuridica costituita da un singolo ufficio/carica istituita"
-         }
-        ]
-       }
-      ],
-      "end_label": "esito finale della fattispecie",
-      "end": "Estinzione delle obbligazioni e imputazione giuridica all'ente"
-     }
+     "flowchart": [
+      {
+       "title": "Scioglimento del contratto (Discharge of Contract)",
+       "start": "Sopravvenienza di evento interferente durante l'esecuzione contrattuale",
+       "steps": [
+        {
+         "type": "decision",
+         "edge_label": "impossibilità o alterazione del valore",
+         "text": "L'evento imprevedibile distrugge lo scopo principale del contratto?",
+         "side_label": "No",
+         "side_outcome": "Inadempimento imputabile (Breach) con responsabilità della parte",
+         "down_label": "Sì"
+        },
+        {
+         "type": "split",
+         "edge_label": "modalità di scioglimento",
+         "branches": [
+          {
+           "edge_label": "Performance / Agreement",
+           "text": "Adempimento o mutuo consenso delle parti stipulanti"
+          },
+          {
+           "edge_label": "Frustration / Breach",
+           "text": "Scioglimento per impossibilità sopravvenuta o inadempimento"
+          }
+         ]
+        }
+       ],
+       "end_label": "esito finale della fattispecie",
+       "end": "Estinzione delle obbligazioni contrattuali"
+      },
+      {
+       "title": "Tipologie di soggetti societari (Corporations)",
+       "start": "Costituzione o identificazione dell'ente collettivo",
+       "steps": [
+        {
+         "type": "split",
+         "edge_label": "classificazione del soggetto giuridico",
+         "branches": [
+          {
+           "edge_label": "Corporation Aggregate",
+           "text": "Persona giuridica con pluralità di membri (es. Limited Liability Co.)"
+          },
+          {
+           "edge_label": "Corporation Sole",
+           "text": "Persona giuridica costituita da un singolo ufficio/carica istituita"
+          }
+         ]
+        }
+       ],
+       "end_label": "imputazione giuridica",
+       "end": "Imputazione dei diritti e degli obblighi in capo all'ente"
+      }
+     ]
     },
     {
      "topic": "Dispensa frequentanti Legal English_ 2026 (Parte 4) - Contract Formation / Formazione del contratto",
