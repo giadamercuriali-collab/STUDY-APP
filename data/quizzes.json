@@ -17959,48 +17959,34 @@
       }
      ],
      "flowchart": {
-      "title": "La capacità giuridica, la capacità di agire e la complessità del diritto privato",
-      "start": "Nascita della persona fisica mediante separazione dal alveo materno e respirazione",
+      "title": "Capacità giuridica, capacità di agire e tutela dell'incapace",
+      "start": "Persona fisica nell'ordinamento civile (artt. 1–2 c.c.)",
       "steps": [
        {
         "type": "split",
-        "edge_label": "attribuisce la capacità di essere titolare di situazioni giuridiche",
+        "edge_label": "Distinzione delle due capacità",
         "branches": [
          {
-          "edge_label": "Capacità Giuridica (art. 1 c.c.)",
-          "text": "Attitudine generale all'imputazione di diritti e doveri (acquisita alla nascita)"
+          "edge_label": "Capacità giuridica (art. 1)",
+          "text": "Idoneità a essere titolari di diritti e doveri (si acquista alla nascita)"
          },
          {
-          "edge_label": "Capacità di Agire (art. 2 c.c.)",
-          "text": "Idoneità a compiere validamente atti negoziali (presuppone la maggiore età)"
+          "edge_label": "Capacità di agire (art. 2)",
+          "text": "Idoneità a compiere validamente atti negoziali (alla maggiore età)"
          }
         ]
        },
        {
         "type": "decision",
-        "edge_label": "verifica della validità dell'atto compiuto",
-        "text": "L'atto negoziale è stato stipulato da un soggetto legale o naturale incapace?",
+        "edge_label": "Verifica sulla validità del contratto",
+        "text": "Il negozio è stato compiuto da un soggetto legalmente o naturalmente incapace?",
         "side_label": "No",
-        "side_outcome": "Atto pienamente valido e produttivo di effetti giuridici vincolanti",
+        "side_outcome": "Atto pienamente valido ed efficace",
         "down_label": "Sì"
-       },
-       {
-        "type": "split",
-        "edge_label": "consegue la patologia dell'atto e la relativa tutela",
-        "branches": [
-         {
-          "edge_label": "Rimedio negoziale",
-          "text": "Annullabilità del contratto posta a tutela dell'incapace (art. 1425 c.c.)"
-         },
-         {
-          "edge_label": "Misure di protezione",
-          "text": "Convalida o intervento del rappresentante legale / amministratore di sostegno"
-         }
-        ]
        }
       ],
-      "end_label": "impatto della complessità e nuove tecnologie",
-      "end": "Bilanciamento di valori e ridefinizione della responsabilità civile (es. intelligenza artificiale)"
+      "end_label": "Rimedi a tutela dell'incapace",
+      "end": "Annullabilità dell'atto (artt. 428, 1425 c.c.) e misure di protezione (amministrazione di sostegno, tutela)"
      }
     },
     {
@@ -39030,50 +39016,64 @@
        "back": "È qualsiasi luogo (non solo l'abitazione, ma anche ufficio, roulotte, auto) isolato dall'ambiente esterno in cui la persona esercita il diritto di rinchiudersi per i propri interessi, affetti o attività."
       }
      ],
-     "flowchart": {
-      "title": "Il catalogo delle libertà individuali e collettive",
-      "start": "Inviolabilità della libertà personale (art. 13 Cost.)",
-      "steps": [
-       {
-        "type": "split",
-        "edge_label": "Doppia riserva di garanzia",
-        "branches": [
-         {
-          "edge_label": "Riserva di legge assoluta",
-          "text": "Casi e modi determinati tassativamente dalla legge penale"
-         },
-         {
-          "edge_label": "Riserva di giurisdizione",
-          "text": "Provvedimento motivato dell'Autorità Giudiziaria"
-         }
-        ]
-       },
-       {
-        "type": "decision",
-        "edge_label": "Intervento d'urgenza dell'autorità di P.S.",
-        "text": "Ricorrono casi eccezionali di necessità ed urgenza tassativamente indicati?",
-        "side_label": "No",
-        "side_outcome": "Mancanza di potere: l'atto restrittivo è nullo e illegittimo",
-        "down_label": "Sì"
-       },
-       {
-        "type": "split",
-        "edge_label": "Estensione delle tutele ad altre libertà",
-        "branches": [
-         {
-          "edge_label": "Art. 14 Cost.",
-          "text": "Libertà di domicilio (ispezioni, perquisizioni, sequestri)"
-         },
-         {
-          "edge_label": "Art. 21 Cost.",
-          "text": "Libertà di manifestazione del pensiero (limite buon costume)"
-         }
-        ]
-       }
-      ],
-      "end_label": "Procedura di convalida",
-      "end": "Comunicazione entro 48h e convalida giudiziaria nelle successive 48h a pena di caducazione"
-     }
+     "flowchart": [
+      {
+       "title": "Libertà personale e provvedimenti d'urgenza (art. 13 Cost.)",
+       "start": "Inviolabilità della libertà personale (art. 13 Cost.)",
+       "steps": [
+        {
+         "type": "split",
+         "edge_label": "Doppia riserva di garanzia",
+         "branches": [
+          {
+           "edge_label": "Riserva di legge assoluta",
+           "text": "Casi e modi determinati tassativamente dalla legge"
+          },
+          {
+           "edge_label": "Riserva di giurisdizione",
+           "text": "Atto motivato dell'Autorità Giudiziaria"
+          }
+         ]
+        },
+        {
+         "type": "decision",
+         "edge_label": "Intervento provvisorio dell'autorità di P.S.",
+         "text": "Ricorrono casi eccezionali di necessità ed urgenza indicati dalla legge?",
+         "side_label": "No",
+         "side_outcome": "Misura restrittiva illegittima per violazione dell'art. 13 Cost.",
+         "down_label": "Sì"
+        }
+       ],
+       "end_label": "Obbligo di convalida (art. 13.3 Cost.)",
+       "end": "Comunicazione al giudice entro 48h e convalida nelle successive 48h (altrimenti revoca)"
+      },
+      {
+       "title": "Altre libertà fondamentali nel catalogo (artt. 14–21 Cost.)",
+       "start": "Sistema integrato delle libertà costituzionali",
+       "steps": [
+        {
+         "type": "split",
+         "edge_label": "Principali libertà tutelate",
+         "branches": [
+          {
+           "edge_label": "Domicilio e comunicazioni",
+           "text": "Art. 14 (domicilio) e art. 15 (segretezza corrispondenza)"
+          },
+          {
+           "edge_label": "Circolazione e riunione",
+           "text": "Art. 16 (riserva rinforzata) e art. 17 (preavviso in luogo pubblico)"
+          },
+          {
+           "edge_label": "Associazione e pensiero",
+           "text": "Art. 18 (limiti penali/segrete/militari) e art. 21 (buon costume)"
+          }
+         ]
+        }
+       ],
+       "end_label": "Equilibrio costituzionale",
+       "end": "Bilanciamento tra libertà individuali/collettive e limiti costituzionali espressi"
+      }
+     ]
     },
     {
      "topic": "Cap. IX — I doveri costituzionali",
@@ -39257,50 +39257,64 @@
        "back": "Può essere richiesto da 500.000 elettori oppure da 5 Consigli regionali (non è previsto il potere di richiesta da parte di frazioni di parlamentari)."
       }
      ],
-     "flowchart": {
-      "title": "La sovranità popolare e l'esercizio del diritto di voto",
-      "start": "Esercizio della sovranità appartenente al popolo (art. 1 Cost.)",
-      "steps": [
-       {
-        "type": "split",
-        "edge_label": "Caratteri fondamentali del voto ex art. 48 Cost.",
-        "branches": [
-         {
-          "edge_label": "Requisiti del voto",
-          "text": "Personale, eguale, libero e segreto"
-         },
-         {
-          "edge_label": "Qualificazione",
-          "text": "Diritto politico ed adempimento di un dovere civico"
-         }
-        ]
-       },
-       {
-        "type": "decision",
-        "edge_label": "Verifica requisiti elettorato passivo (art. 51)",
-        "text": "Sussistono cause di ineleggibilità, incompatibilità o incandidabilità?",
-        "side_label": "No",
-        "side_outcome": "Piena candidabilità con garanzia di pari opportunità tra i sessi",
-        "down_label": "Sì"
-       },
-       {
-        "type": "split",
-        "edge_label": "Formule di traduzione dei voti in seggi",
-        "branches": [
-         {
-          "edge_label": "Maggioritario",
-          "text": "Assegnazione al candidato più votato nel collegio uninominale"
-         },
-         {
-          "edge_label": "Proporzionale",
-          "text": "Ripartizione dei seggi in proporzione ai voti con soglia di sbarramento"
-         }
-        ]
-       }
-      ],
-      "end_label": "Risultato elettorale",
-      "end": "Proclamazione degli eletti e costituzione degli organi rappresentativi"
-     }
+     "flowchart": [
+      {
+       "title": "Diritto di voto ed elettorato passivo (artt. 48 e 51 Cost.)",
+       "start": "Sovranità popolare e diritto di voto (artt. 1 e 48 Cost.)",
+       "steps": [
+        {
+         "type": "split",
+         "edge_label": "Caratteri del voto (art. 48 Cost.)",
+         "branches": [
+          {
+           "edge_label": "Requisiti essenziali",
+           "text": "Personale, eguale, libero e segreto"
+          },
+          {
+           "edge_label": "Qualificazione",
+           "text": "Diritto politico e dovere civico (esteso ai cittadini UE per comunali/europee)"
+          }
+         ]
+        },
+        {
+         "type": "decision",
+         "edge_label": "Verifica elettorato passivo (artt. 51, 65 Cost.)",
+         "text": "Sussistono cause di ineleggibilità, incompatibilità o incandidabilità?",
+         "side_label": "No",
+         "side_outcome": "Piena candidabilità e validità dell'elezione",
+         "down_label": "Sì"
+        }
+       ],
+       "end_label": "Conseguenze giuridiche distinte",
+       "end": "Ineleggibilità = nullità elezione · Incompatibilità = obbligo di opzione · Incandidabilità = preclusione"
+      },
+      {
+       "title": "Sistemi elettorali e democrazia diretta (Cap. X)",
+       "start": "Esercizio della sovranità rappresentativa e diretta",
+       "steps": [
+        {
+         "type": "split",
+         "edge_label": "Strumenti di partecipazione",
+         "branches": [
+          {
+           "edge_label": "Formule elettorali",
+           "text": "Maggioritario (collegi uninominali) vs Proporzionale (seggi in base ai voti)"
+          },
+          {
+           "edge_label": "Referendum (artt. 75, 138)",
+           "text": "Abrogativo (doppio quorum) vs Costituzionale (senza quorum strutturale)"
+          },
+          {
+           "edge_label": "Partiti (art. 49 Cost.)",
+           "text": "Concorso dei cittadini alla politica nazionale con metodo democratico"
+          }
+         ]
+        }
+       ],
+       "end_label": "Esito istituzionale",
+       "end": "Formazione degli organi rappresentativi e controllo popolare diretto"
+      }
+     ]
     },
     {
      "topic": "Cap. XI — Il Parlamento",
