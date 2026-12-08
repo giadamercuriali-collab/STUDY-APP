@@ -137,7 +137,7 @@ genera materiale di studio completo e fedele al testo e alla Costituzione italia
 2. Una scheda riassuntiva ("summary") con:
    - "key_points": 5-6 punti sintetici e chiari,
    - "schema": 2-4 macro-nodi ad albero con sotto-punti,
-   - "flowchart": diagramma 2D (NO catene verticali piatte!) con "title" fuori dal grafico, "start" (primo concetto reale, mai il titolo), "steps" con "split" (2-3 rami paralleli + "edge_label" sulle frecce), "decision" Sì/No SOLO per vere condizioni giuridiche, ed "end" di convergenza,
+   - "flowchart": scegli uno dei 4 layout dedicati ("tree" senza convergenza né rombo; "convergent" con convergenza senza rombo; "decision" con "Sì" e "No" espliciti su vere condizioni; oppure "multi_section" con "sections" indipendenti per argomenti distinti), con "title" fuori dal grafico,
    - "norme": articoli della Costituzione / leggi principali citati (es. "Art. 1 Cost.", "Art. 138 Cost."),
    - "prof_tip": eventuale collegamento/esempio della prof, altrimenti "".
 3. 6 flashcard ("flashcards") in formato 1 domanda chiara -> 1 risposta secca (2-3 righe max).

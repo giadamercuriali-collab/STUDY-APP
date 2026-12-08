@@ -922,8 +922,17 @@ html, body {
   border-color: rgba(239, 68, 68, 0.35);
 }
 
+.flowchart-pane {
+  margin-top: 12px;
+  padding-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .flowchart-card {
-  margin-top: 10px;
+  margin-top: 6px;
+  scroll-margin-top: 84px;
   border-radius: 14px;
   background: var(--bg);
   border: 1px solid var(--border);
@@ -931,9 +940,10 @@ html, body {
 }
 
 .flowchart-header {
-  padding: 10px 14px;
-  font-size: 0.86rem;
+  padding: 14px 14px 12px;
+  font-size: 0.88rem;
   font-weight: 700;
+  line-height: 1.35;
   color: var(--accent);
   border-bottom: 1px solid var(--border);
   background: var(--surface-2);

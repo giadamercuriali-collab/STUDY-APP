@@ -297,12 +297,11 @@ Rispondi SOLO in JSON:
 Regole:
 - Massimo 5-6 punti chiave sintetici, dritti al punto (definizioni, regole, eccezioni).
 - Crea uno "schema" visivo ad albero (2-4 macro-nodi principali, ciascuno con 2-5 sotto-punti sintetici con parole chiave, distinzioni ed esiti).
-- Crea un "flowchart" 2D (ramificato/relazionale, MAI una catena verticale piatta di soli step, e con il titolo in "title" fuori dal grafico, MAI come primo nodo):
-  - "start": primo concetto giuridico reale (NON il titolo);
-  - "split": rami paralleli (2-3 rami con eventuale "edge_label" sulla freccia principale e sui rami) per classificazioni, organi, funzioni, rapporti 1:N / N:1;
-  - "decision": rombo Sì/No SOLO per vere condizioni/eccezioni giuridiche;
-  - "edge_label": etichetta di nesso logico sulle frecce ("tramite", "produce", "eccezione", "convergenza");
-  - "end" (con eventuale "end_label"): sintesi o convergenza finale.
+- Crea un "flowchart" scegliendo UNO di questi 4 layout (MAI mescolare un albero e un rombo Sì/No nello stesso blocco):
+  1) "tree" (albero gerarchico SENZA convergenza e SENZA rombo: "root", "edge_label", "branches" con [{"label","text","children"}] di categorie allo stesso livello non sovrapposte);
+  2) "convergent" (ramificazione con convergenza SENZA rombo: "start", "edge_label", "branches" [{"label","text"}], "end_label", "end");
+  3) "decision" (flusso decisionale con vere condizioni giuridiche: "start", "decisions" con "question", "side_label"/"down_label" SEMPRE "Sì" e "No" espliciti, e rispettivi esiti);
+  4) "multi_section" (se la scheda copre 2 argomenti distinti: "sections" con 2 mini-diagrammi indipendenti).
 - Elenca gli articoli di legge o fonti principali in "norme" (se presenti, altrimenti []).
 - Se tra gli esempi del professore qui sotto ce n'è uno utile per capire l'argomento, sintetizzalo in "prof_tip", altrimenti "".
 
