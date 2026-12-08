@@ -250,6 +250,23 @@
     modal.classList.remove('hidden');
   }
 
+  const CC_BOOKS = {
+    1: { roman: 'I', short: 'Libro I · Persone e famiglia', full: 'Libro I — Delle persone e della famiglia (Artt. 1–455)' },
+    2: { roman: 'II', short: 'Libro II · Successioni', full: 'Libro II — Delle successioni (Artt. 456–809)' },
+    3: { roman: 'III', short: 'Libro III · Proprietà', full: 'Libro III — Della proprietà (Artt. 810–1172)' },
+    4: { roman: 'IV', short: 'Libro IV · Obbligazioni', full: 'Libro IV — Delle obbligazioni (Artt. 1173–2059)' },
+    5: { roman: 'V', short: 'Libro V · Lavoro', full: 'Libro V — Del lavoro (Artt. 2060–2642)' },
+    6: { roman: 'VI', short: 'Libro VI · Tutela diritti', full: 'Libro VI — Della tutela dei diritti (Artt. 2643–2969)' },
+  };
+
+  function getConstPartLabel(num) {
+    const n = parseInt(num, 10);
+    if (!n) return 'Costituzione';
+    if (n <= 12) return 'Principi fondamentali';
+    if (n <= 54) return 'Parte I · Diritti e doveri';
+    return 'Parte II · Ordinamento';
+  }
+
   function showArticleModal(key, rawLabel) {
     const modal = document.getElementById('art-modal');
     const codeEl = document.getElementById('art-modal-code');
@@ -257,8 +274,18 @@
     const bodyEl = document.getElementById('art-modal-body');
     const entry = state.articles[key];
     if (entry) {
-      codeEl.textContent = entry.code || 'Norma';
-      titleElM.textContent = `Art. ${entry.num}${entry.title ? ' — ' + entry.title : ''}`;
+      if (key.startsWith('cc:') && entry.book && CC_BOOKS[entry.book]) {
+        codeEl.textContent = `Codice Civile · ${CC_BOOKS[entry.book].full.split(' (')[0]}`;
+      } else if (key.startsWith('cost:')) {
+        codeEl.textContent = `Costituzione Italiana · ${getConstPartLabel(entry.num)}`;
+      } else {
+        codeEl.textContent = entry.code || 'Norma';
+      }
+      if (key.startsWith('cost_trans:')) {
+        titleElM.textContent = entry.title || `Disposizione transitoria ${entry.num}`;
+      } else {
+        titleElM.textContent = `Art. ${entry.num}${entry.title ? ' — ' + entry.title : ''}`;
+      }
       bodyEl.textContent = entry.text;
     } else {
       codeEl.textContent = 'Riferimento normativo';
@@ -324,6 +351,11 @@
     const totalExamples = state.data.subjects.reduce((s, x) => s + (x.examples?.length || 0), 0);
     const totalSummaries = state.data.subjects.reduce((s, x) => s + (x.summaries?.length || 0), 0);
 
+    const artKeys = Object.keys(state.articles || {});
+    const costBtnCount = artKeys.filter((k) => k.startsWith('cost:')).length;
+    const ccBtnCount = artKeys.filter((k) => k.startsWith('cc:')).length;
+    const otherBtnCount = artKeys.filter((k) => !k.startsWith('cost:') && !k.startsWith('cost_trans:') && !k.startsWith('cc:') && !k.startsWith('preleggi:')).length;
+
     let html = `
       <div class="stats-grid">
         <div class="stat-box">
@@ -357,11 +389,19 @@
         </button>
       </div>
       <div class="action-row">
+        <button class="btn btn-secondary" id="btn-cost">
+          🏛️ Costituzione (${costBtnCount})
+        </button>
+        <button class="btn btn-secondary" id="btn-cc">
+          ⚖️ Codice Civile (${ccBtnCount})
+        </button>
+      </div>
+      <div class="action-row">
         <button class="btn btn-secondary" id="btn-acronyms">
           🔤 Acronimi (${state.acronyms.length})
         </button>
-        <button class="btn btn-secondary" id="btn-codes">
-          📜 Costituzione & Codici (${Object.keys(state.articles).length})
+        <button class="btn btn-secondary" id="btn-other-norms">
+          🌐 Norme UE & Altre (${otherBtnCount})
         </button>
       </div>
 
@@ -398,8 +438,10 @@
     document.getElementById('btn-lessons').addEventListener('click', () => openLessons(null));
     document.getElementById('btn-summaries').addEventListener('click', () => openSummaries(null));
     document.getElementById('btn-examples').addEventListener('click', openExamples);
+    document.getElementById('btn-cost').addEventListener('click', openConstitution);
+    document.getElementById('btn-cc').addEventListener('click', openCivilCode);
     document.getElementById('btn-acronyms').addEventListener('click', openAcronyms);
-    document.getElementById('btn-codes').addEventListener('click', openCodes);
+    document.getElementById('btn-other-norms').addEventListener('click', openOtherNorms);
 
     mainEl.querySelectorAll('.subject-card').forEach((el) => {
       el.addEventListener('click', () => openSubject(el.dataset.subj));
@@ -1601,30 +1643,35 @@
     renderAcronyms();
   }
 
+  function romanToInt(r) {
+    const vals = { I: 1, V: 5, X: 10, L: 50 };
+    let total = 0;
+    const s = String(r || '').toUpperCase().trim();
+    for (let i = 0; i < s.length; i++) {
+      const cur = vals[s[i]] || 0;
+      const nxt = vals[s[i + 1]] || 0;
+      total += cur < nxt ? -cur : cur;
+    }
+    return total || 999999;
+  }
+
   function parseArtSortTuple(key, entry) {
     const [prefix] = key.split(':');
-    const orderMap = { cost: 1, cc: 2, preleggi: 3, tue: 4, tfue: 5, cedu: 6, cpc: 7, cp: 8 };
+    const orderMap = { cost: 1, cost_trans: 2, preleggi: 3, cc: 4, tue: 5, tfue: 6, cedu: 7, cpc: 8, cp: 9 };
     const numStr = String(entry.num || key.split(':')[1] || '0').toLowerCase();
+    if (prefix === 'cost_trans') {
+      return [orderMap[prefix], romanToInt(numStr), ''];
+    }
     const m = numStr.match(/^(\d+)(.*)$/);
     const n = m ? parseInt(m[1], 10) : 999999;
     const suf = m ? m[2].trim() : numStr;
     return [orderMap[prefix] || 99, n, suf];
   }
 
-  function getConstPartLabel(num) {
-    const n = parseInt(num, 10);
-    if (!n) return 'Costituzione';
-    if (n <= 12) return 'Principi fondamentali';
-    if (n <= 54) return 'Parte I · Diritti e doveri';
-    return 'Parte II · Ordinamento';
-  }
-
-  function openCodes() {
-    state.view = 'codes';
-    setHeader('Costituzione & Codici', true);
-
-    const allEntries = Object.entries(state.articles || {})
+  function getSortedArticles(filterFn) {
+    return Object.entries(state.articles || {})
       .map(([key, entry]) => ({ key, prefix: key.split(':')[0], ...entry }))
+      .filter(filterFn)
       .sort((a, b) => {
         const ta = parseArtSortTuple(a.key, a);
         const tb = parseArtSortTuple(b.key, b);
@@ -1632,39 +1679,40 @@
         if (ta[1] !== tb[1]) return ta[1] - tb[1];
         return ta[2].localeCompare(tb[2]);
       });
+  }
 
-    const costCount = allEntries.filter((e) => e.prefix === 'cost').length;
-    const ccCount = allEntries.filter((e) => e.prefix === 'cc').length;
-    const otherCount = allEntries.length - costCount - ccCount;
+  function renderNormsBrowser({ viewName, headerTitle, entries, chips, initialChip, searchPlaceholder, pageSize = 100, getBanner = null }) {
+    state.view = viewName;
+    setHeader(headerTitle, true);
 
-    let activeFilter = 'cost';
-    let showAllLimit = 150;
+    let activeChipId = initialChip;
+    let showLimit = pageSize;
 
     mainEl.innerHTML = `
-      <div class="chips-row" id="code-chips">
-        <button class="chip active" data-filter="cost">Costituzione (${costCount})</button>
-        <button class="chip" data-filter="cc">Codice Civile (${ccCount})</button>
-        <button class="chip" data-filter="other">UE, CEDU & Codici (${otherCount})</button>
-        <button class="chip" data-filter="all">Tutti (${allEntries.length})</button>
-      </div>
-      <input type="search" id="code-search" class="search-input" placeholder="Cerca n. articolo o parola chiave (es. 117, contratto, proprietà)..." />
-      <div id="code-count" class="codes-count-note"></div>
-      <div id="code-list" style="display:flex;flex-direction:column;gap:10px"></div>
+      ${chips.length > 1 ? `
+        <div class="chips-row" id="norm-chips">
+          ${chips.map((ch) => `
+            <button class="chip ${ch.id === activeChipId ? 'active' : ''}" data-id="${esc(ch.id)}">${esc(ch.label)}</button>
+          `).join('')}
+        </div>
+      ` : ''}
+      <input type="search" id="norm-search" class="search-input" placeholder="${esc(searchPlaceholder)}" />
+      <div id="norm-banner" class="codes-count-note"></div>
+      <div id="norm-list" style="display:flex;flex-direction:column;gap:10px"></div>
     `;
 
-    const listEl = document.getElementById('code-list');
-    const countEl = document.getElementById('code-count');
-    const searchEl = document.getElementById('code-search');
+    const listEl = document.getElementById('norm-list');
+    const bannerEl = document.getElementById('norm-banner');
+    const searchEl = document.getElementById('norm-search');
 
-    function renderCodes() {
+    function renderList() {
+      const activeChip = chips.find((c) => c.id === activeChipId) || chips[0];
       const q = searchEl.value.trim().toLowerCase();
-      const numMatch = q.match(/^(?:art\.?\s*)?(\d+(?:\s*(?:bis|ter|quater|quinquies|sexies))?)$/i);
+      const numMatch = q.match(/^(?:art\.?\s*)?(\d+(?:\s*(?:bis|ter|quater|quinquies|sexies|septies|octies|novies|decies))?)$/i);
       const qNum = numMatch ? numMatch[1].replace(/\s+/g, ' ').toLowerCase() : null;
 
-      const filtered = allEntries.filter((e) => {
-        if (activeFilter === 'cost' && e.prefix !== 'cost') return false;
-        if (activeFilter === 'cc' && e.prefix !== 'cc') return false;
-        if (activeFilter === 'other' && (e.prefix === 'cost' || e.prefix === 'cc')) return false;
+      const filtered = entries.filter((e) => {
+        if (activeChip && !activeChip.match(e)) return false;
         if (!q) return true;
         const numLow = String(e.num || '').toLowerCase();
         if (qNum && numLow === qNum) return true;
@@ -1677,7 +1725,6 @@
         );
       });
 
-      // If user typed an exact article number, float exact number matches first
       if (qNum) {
         filtered.sort((a, b) => {
           const aEx = String(a.num || '').toLowerCase() === qNum ? 0 : 1;
@@ -1687,32 +1734,60 @@
       }
 
       if (!filtered.length) {
-        countEl.textContent = '';
+        bannerEl.textContent = '';
         listEl.innerHTML = `<div class="empty-state card">Nessun articolo trovato per "${esc(searchEl.value)}".</div>`;
         return;
       }
 
-      const visible = q ? filtered : filtered.slice(0, showAllLimit);
-      countEl.textContent = visible.length < filtered.length
-        ? `Visualizzati ${visible.length} di ${filtered.length} articoli (usa la ricerca o "Mostra tutti")`
-        : `${filtered.length} ${filtered.length === 1 ? 'articolo' : 'articoli'}`;
+      const visible = q ? filtered : filtered.slice(0, showLimit);
+      const customBanner = getBanner ? getBanner(activeChipId, filtered.length, visible.length) : '';
+      bannerEl.textContent = customBanner || (
+        visible.length < filtered.length
+          ? `Visualizzati ${visible.length} di ${filtered.length} articoli (usa la ricerca o scorri per caricarne altri)`
+          : `${filtered.length} ${filtered.length === 1 ? 'articolo' : 'articoli'}`
+      );
 
       let html = visible.map((e) => {
-        const subBadge = e.prefix === 'cost' ? getConstPartLabel(e.num) : (e.code || e.prefix.toUpperCase());
+        let topBadge = e.code || e.prefix.toUpperCase();
+        let rightLabel = '';
+        if (e.prefix === 'cost') {
+          topBadge = 'Costituzione';
+          rightLabel = getConstPartLabel(e.num);
+        } else if (e.prefix === 'cost_trans') {
+          topBadge = 'Disp. transitorie';
+          rightLabel = 'Costituzione';
+        } else if (e.prefix === 'cc' && e.book && CC_BOOKS[e.book]) {
+          topBadge = `Libro ${CC_BOOKS[e.book].roman}`;
+          rightLabel = CC_BOOKS[e.book].full.split(' (')[0].replace(/^Libro [IVX]+ — /, '');
+        } else if (e.prefix === 'preleggi') {
+          topBadge = 'Preleggi';
+          rightLabel = 'Disp. legge in generale';
+        }
+
+        const headingTitle = e.prefix === 'cost_trans'
+          ? (e.title || `Disposizione transitoria ${e.num}`)
+          : `Art. ${e.num}${e.title ? ' — ' + e.title : ''}`;
+
         return `
           <div class="card code-art-card" data-key="${esc(e.key)}">
             <div class="code-art-head">
-              <span class="badge">${esc(e.prefix === 'cost' ? 'Costituzione' : (e.code || e.prefix.toUpperCase()))}</span>
-              <span class="source-caption">${esc(subBadge)}</span>
+              <span class="badge">${esc(topBadge)}</span>
+              ${rightLabel ? `<span class="source-caption">${esc(rightLabel)}</span>` : ''}
             </div>
-            <div class="code-art-title">Art. ${esc(e.num)}${e.title ? ' — ' + esc(e.title) : ''}</div>
+            <div class="code-art-title">${esc(headingTitle)}</div>
             <div class="code-art-preview">${esc(e.text)}</div>
           </div>
         `;
       }).join('');
 
       if (visible.length < filtered.length) {
-        html += `<button type="button" class="btn btn-secondary" id="btn-codes-more">Mostra tutti (${filtered.length})</button>`;
+        const remaining = filtered.length - visible.length;
+        html += `
+          <div class="action-row">
+            <button type="button" class="btn btn-secondary" id="btn-norm-more">Mostra altri (+${Math.min(pageSize, remaining)})</button>
+            <button type="button" class="btn btn-secondary" id="btn-norm-all">Mostra tutti (${filtered.length})</button>
+          </div>
+        `;
       }
 
       listEl.innerHTML = html;
@@ -1724,27 +1799,125 @@
         });
       });
 
-      const moreBtn = document.getElementById('btn-codes-more');
+      const moreBtn = document.getElementById('btn-norm-more');
       if (moreBtn) {
         moreBtn.addEventListener('click', () => {
-          showAllLimit = filtered.length;
-          renderCodes();
+          showLimit += pageSize;
+          renderList();
+        });
+      }
+      const allBtn = document.getElementById('btn-norm-all');
+      if (allBtn) {
+        allBtn.addEventListener('click', () => {
+          showLimit = filtered.length;
+          renderList();
         });
       }
     }
 
-    document.getElementById('code-chips').querySelectorAll('.chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        document.getElementById('code-chips').querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
-        chip.classList.add('active');
-        activeFilter = chip.dataset.filter;
-        showAllLimit = 150;
-        renderCodes();
+    const chipsRow = document.getElementById('norm-chips');
+    if (chipsRow) {
+      chipsRow.querySelectorAll('.chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          chipsRow.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          activeChipId = chip.dataset.id;
+          showLimit = pageSize;
+          renderList();
+        });
       });
-    });
+    }
 
-    searchEl.addEventListener('input', renderCodes);
-    renderCodes();
+    searchEl.addEventListener('input', renderList);
+    renderList();
+  }
+
+  function openConstitution() {
+    const entries = getSortedArticles((e) => e.prefix === 'cost' || e.prefix === 'cost_trans');
+    const cMain = entries.filter((e) => e.prefix === 'cost');
+    const cTrans = entries.filter((e) => e.prefix === 'cost_trans');
+    const cPrinc = cMain.filter((e) => parseInt(e.num, 10) <= 12);
+    const cP1 = cMain.filter((e) => { const n = parseInt(e.num, 10); return n >= 13 && n <= 54; });
+    const cP2 = cMain.filter((e) => parseInt(e.num, 10) >= 55);
+
+    const chips = [
+      { id: 'all_art', label: `Articoli (${cMain.length})`, match: (e) => e.prefix === 'cost' },
+      { id: 'princ', label: `Principi fond. (${cPrinc.length})`, match: (e) => e.prefix === 'cost' && parseInt(e.num, 10) <= 12 },
+      { id: 'p1', label: `Parte I · Diritti (${cP1.length})`, match: (e) => e.prefix === 'cost' && parseInt(e.num, 10) >= 13 && parseInt(e.num, 10) <= 54 },
+      { id: 'p2', label: `Parte II · Ordinamento (${cP2.length})`, match: (e) => e.prefix === 'cost' && parseInt(e.num, 10) >= 55 },
+      { id: 'trans', label: `Disp. transitorie (${cTrans.length})`, match: (e) => e.prefix === 'cost_trans' },
+      { id: 'all', label: `Tutta (${entries.length})`, match: () => true },
+    ];
+
+    renderNormsBrowser({
+      viewName: 'constitution',
+      headerTitle: 'Costituzione Italiana',
+      entries,
+      chips,
+      initialChip: 'all_art',
+      searchPlaceholder: 'Cerca n. articolo o parola (es. 117, uguaglianza, Governo)...',
+      pageSize: 200,
+    });
+  }
+
+  function openCivilCode() {
+    const entries = getSortedArticles((e) => e.prefix === 'cc' || e.prefix === 'preleggi');
+    const cnt = (b) => entries.filter((e) => e.prefix === 'cc' && e.book === b).length;
+    const preCount = entries.filter((e) => e.prefix === 'preleggi').length;
+    const ccCount = entries.filter((e) => e.prefix === 'cc').length;
+
+    const chips = [
+      { id: 'b1', label: `Libro I (${cnt(1)})`, match: (e) => e.prefix === 'cc' && e.book === 1 },
+      { id: 'b2', label: `Libro II (${cnt(2)})`, match: (e) => e.prefix === 'cc' && e.book === 2 },
+      { id: 'b3', label: `Libro III (${cnt(3)})`, match: (e) => e.prefix === 'cc' && e.book === 3 },
+      { id: 'b4', label: `Libro IV (${cnt(4)})`, match: (e) => e.prefix === 'cc' && e.book === 4 },
+      { id: 'b5', label: `Libro V (${cnt(5)})`, match: (e) => e.prefix === 'cc' && e.book === 5 },
+      { id: 'b6', label: `Libro VI (${cnt(6)})`, match: (e) => e.prefix === 'cc' && e.book === 6 },
+      { id: 'pre', label: `Preleggi (${preCount})`, match: (e) => e.prefix === 'preleggi' },
+      { id: 'all', label: `Tutti (${ccCount + preCount})`, match: () => true },
+    ];
+
+    renderNormsBrowser({
+      viewName: 'civil_code',
+      headerTitle: 'Codice Civile (6 Libri)',
+      entries,
+      chips,
+      initialChip: 'b1',
+      searchPlaceholder: 'Cerca n. articolo o parola (es. 1321, 2043, contratto, usucapione)...',
+      pageSize: 100,
+      getBanner: (chipId, total, shown) => {
+        const prefixMap = {
+          b1: CC_BOOKS[1].full,
+          b2: CC_BOOKS[2].full,
+          b3: CC_BOOKS[3].full,
+          b4: CC_BOOKS[4].full,
+          b5: CC_BOOKS[5].full,
+          b6: CC_BOOKS[6].full,
+          pre: 'Preleggi — Disposizioni sulla legge in generale (Artt. 1–31)',
+          all: 'Intero Codice Civile + Preleggi',
+        };
+        const title = prefixMap[chipId] || '';
+        return shown < total
+          ? `${title} · Visualizzati ${shown} di ${total} articoli`
+          : `${title} · ${total} articoli`;
+      },
+    });
+  }
+
+  function openOtherNorms() {
+    const entries = getSortedArticles((e) => !['cost', 'cost_trans', 'cc', 'preleggi'].includes(e.prefix));
+    const chips = [
+      { id: 'all', label: `Tutte (${entries.length})`, match: () => true },
+    ];
+    renderNormsBrowser({
+      viewName: 'other_norms',
+      headerTitle: 'Norme UE, CEDU & Codici',
+      entries,
+      chips,
+      initialChip: 'all',
+      searchPlaceholder: 'Cerca TFUE, TUE, CEDU, c.p., c.p.c....',
+      pageSize: 100,
+    });
   }
 
   async function init() {
