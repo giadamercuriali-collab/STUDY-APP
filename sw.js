@@ -1,4 +1,4 @@
-const CACHE_NAME = 'giuriquiz-v22';
+const CACHE_NAME = 'giuriquiz-v23';
 const ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,8 @@ const ASSETS = [
   './icon.svg',
   './data/quizzes.json',
   './data/articles.json',
-  './data/legal_glossary.json'
+  './data/legal_glossary.json',
+  './data/acronyms.json'
 ];
 
 self.addEventListener('install', (event) => {

@@ -6,6 +6,8 @@
     data: null,
     articles: {},
     glossary: {},
+    acronyms: [],
+    acronymsMap: {},
     view: 'home',
     subjectId: null,
     quiz: null, // { title, questions, index, score, answered, selected, sessionWrong }
@@ -149,6 +151,7 @@
   }
 
   let glossaryRegex = null;
+  let acronymRegex = null;
 
   function buildGlossaryRegex() {
     const keys = Object.keys(state.glossary || {}).sort((a, b) => b.length - a.length);
@@ -160,16 +163,45 @@
     glossaryRegex = new RegExp(`\\b(${escaped.join('|')})\\b`, 'gi');
   }
 
+  function buildAcronymRegex() {
+    const list = state.acronyms || [];
+    if (!list.length) {
+      acronymRegex = null;
+      state.acronymsMap = {};
+      return;
+    }
+    const map = {};
+    for (const item of list) {
+      if (item && item.acronym) map[item.acronym] = item;
+    }
+    state.acronymsMap = map;
+    const keys = Object.keys(map).sort((a, b) => b.length - a.length);
+    const escaped = keys.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    // Match case-sensitively outside ASCII/Latin letters so lowercase words (es. "pa", "ue") are untouched
+    acronymRegex = new RegExp(`(^|[^A-Za-z\\u00C0-\\u00FF0-9])(${escaped.join('|')})(?![A-Za-z\\u00C0-\\u00FF0-9])`, 'g');
+  }
+
   function linkifyLegalTerms(safeHtml, subjectHint) {
     const hint = (subjectHint || '').toLowerCase();
     if (!glossaryRegex || (!hint.includes('legal') && !hint.includes('english'))) return safeHtml;
-    // Split by existing HTML tags so we only replace in plain text segments
-    return safeHtml.split(/(<[^>]+>)/g).map((part) => {
-      if (part.startsWith('<')) return part;
+    // Skip existing HTML tags and already-linkified buttons
+    return safeHtml.split(/(<button\b[\s\S]*?<\/button>|<[^>]+>)/g).map((part) => {
+      if (!part || part.startsWith('<')) return part;
       return part.replace(glossaryRegex, (match) => {
         const key = match.toLowerCase();
         if (!state.glossary[key]) return match;
         return `<button type="button" class="art-link term-link" data-term="${esc(key)}">${match}</button>`;
+      });
+    }).join('');
+  }
+
+  function linkifyAcronyms(safeHtml) {
+    if (!acronymRegex) return safeHtml;
+    return safeHtml.split(/(<button\b[\s\S]*?<\/button>|<[^>]+>)/g).map((part) => {
+      if (!part || part.startsWith('<')) return part;
+      return part.replace(acronymRegex, (fullMatch, prefix, abbr) => {
+        if (!state.acronymsMap[abbr]) return fullMatch;
+        return `${prefix}<button type="button" class="art-link acro-link" data-acro="${esc(abbr)}">${abbr}</button>`;
       });
     }).join('');
   }
@@ -184,7 +216,23 @@
         return `<button type="button" class="art-link" data-art="${esc(key)}" data-raw="${esc(match)}">${match}</button>`;
       }
     );
-    return linkifyLegalTerms(withArts, subjectHint);
+    return linkifyAcronyms(linkifyLegalTerms(withArts, subjectHint));
+  }
+
+  function showAcronymModal(abbr) {
+    const entry = state.acronymsMap[abbr];
+    if (!entry) return;
+    const modal = document.getElementById('art-modal');
+    const codeEl = document.getElementById('art-modal-code');
+    const titleElM = document.getElementById('art-modal-title');
+    const bodyEl = document.getElementById('art-modal-body');
+    codeEl.textContent = `🔤 Acronimo · ${entry.category || 'Diritto'}`;
+    titleElM.textContent = `${entry.acronym} — ${entry.full}`;
+    const refHtml = entry.ref
+      ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)"><strong>Riferimenti:</strong> ${linkifyArticles(entry.ref)}</div>`
+      : '';
+    bodyEl.innerHTML = `${linkifyArticles(entry.desc || '')}${refHtml}`;
+    modal.classList.remove('hidden');
   }
 
   function showGlossaryModal(key) {
@@ -221,6 +269,12 @@
   }
 
   document.addEventListener('click', (ev) => {
+    const acroBtn = ev.target.closest('.acro-link');
+    if (acroBtn) {
+      ev.stopPropagation();
+      showAcronymModal(acroBtn.dataset.acro);
+      return;
+    }
     const termBtn = ev.target.closest('.term-link');
     if (termBtn) {
       ev.stopPropagation();
@@ -302,6 +356,14 @@
           💡 Esempi prof (${totalExamples})
         </button>
       </div>
+      <div class="action-row">
+        <button class="btn btn-secondary" id="btn-acronyms">
+          🔤 Acronimi (${state.acronyms.length})
+        </button>
+        <button class="btn btn-secondary" id="btn-codes">
+          📜 Costituzione & Codici (${Object.keys(state.articles).length})
+        </button>
+      </div>
 
       <div class="section-title">Materie</div>
     `;
@@ -336,6 +398,8 @@
     document.getElementById('btn-lessons').addEventListener('click', () => openLessons(null));
     document.getElementById('btn-summaries').addEventListener('click', () => openSummaries(null));
     document.getElementById('btn-examples').addEventListener('click', openExamples);
+    document.getElementById('btn-acronyms').addEventListener('click', openAcronyms);
+    document.getElementById('btn-codes').addEventListener('click', openCodes);
 
     mainEl.querySelectorAll('.subject-card').forEach((el) => {
       el.addEventListener('click', () => openSubject(el.dataset.subj));
@@ -1466,6 +1530,223 @@
     render();
   }
 
+  function openAcronyms() {
+    state.view = 'acronyms';
+    setHeader('Acronimi Giuridici', true);
+
+    const list = state.acronyms || [];
+    const categories = Array.from(new Set(list.map((a) => a.category).filter(Boolean)));
+    let activeCat = 'all';
+
+    mainEl.innerHTML = `
+      <div class="chips-row" id="acro-chips">
+        <button class="chip active" data-cat="all">Tutti (${list.length})</button>
+        ${categories.map((cat) => {
+          const cnt = list.filter((a) => a.category === cat).length;
+          return `<button class="chip" data-cat="${esc(cat)}">${esc(cat)} (${cnt})</button>`;
+        }).join('')}
+      </div>
+      <input type="search" id="acro-search" class="search-input" placeholder="Cerca sigla o significato (es. CSM, PdR, TFUE, SCIA)..." />
+      <div id="acro-list" style="display:flex;flex-direction:column;gap:10px"></div>
+    `;
+
+    const listEl = document.getElementById('acro-list');
+    const searchEl = document.getElementById('acro-search');
+
+    function renderAcronyms() {
+      const q = searchEl.value.trim().toLowerCase();
+      const filtered = list.filter((a) => {
+        if (activeCat !== 'all' && a.category !== activeCat) return false;
+        if (!q) return true;
+        return (
+          (a.acronym || '').toLowerCase().includes(q) ||
+          (a.full || '').toLowerCase().includes(q) ||
+          (a.desc || '').toLowerCase().includes(q) ||
+          (a.ref || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-state card">Nessun acronimo trovato per "${esc(searchEl.value)}".</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((a) => `
+        <div class="card">
+          <div class="acro-card-head">
+            <span class="acro-abbr">${esc(a.acronym)}</span>
+            <span class="badge">${esc(a.category || 'Diritto')}</span>
+          </div>
+          <div class="acro-full">${esc(a.full)}</div>
+          <div class="acro-desc">${linkifyArticles(a.desc || '')}</div>
+          ${a.ref ? `
+            <div class="norme-row" style="margin-top:8px">
+              <span class="norma-pill">${linkifyArticles(a.ref)}</span>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('acro-chips').querySelectorAll('.chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.getElementById('acro-chips').querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeCat = chip.dataset.cat;
+        renderAcronyms();
+      });
+    });
+
+    searchEl.addEventListener('input', renderAcronyms);
+    renderAcronyms();
+  }
+
+  function parseArtSortTuple(key, entry) {
+    const [prefix] = key.split(':');
+    const orderMap = { cost: 1, cc: 2, preleggi: 3, tue: 4, tfue: 5, cedu: 6, cpc: 7, cp: 8 };
+    const numStr = String(entry.num || key.split(':')[1] || '0').toLowerCase();
+    const m = numStr.match(/^(\d+)(.*)$/);
+    const n = m ? parseInt(m[1], 10) : 999999;
+    const suf = m ? m[2].trim() : numStr;
+    return [orderMap[prefix] || 99, n, suf];
+  }
+
+  function getConstPartLabel(num) {
+    const n = parseInt(num, 10);
+    if (!n) return 'Costituzione';
+    if (n <= 12) return 'Principi fondamentali';
+    if (n <= 54) return 'Parte I · Diritti e doveri';
+    return 'Parte II · Ordinamento';
+  }
+
+  function openCodes() {
+    state.view = 'codes';
+    setHeader('Costituzione & Codici', true);
+
+    const allEntries = Object.entries(state.articles || {})
+      .map(([key, entry]) => ({ key, prefix: key.split(':')[0], ...entry }))
+      .sort((a, b) => {
+        const ta = parseArtSortTuple(a.key, a);
+        const tb = parseArtSortTuple(b.key, b);
+        if (ta[0] !== tb[0]) return ta[0] - tb[0];
+        if (ta[1] !== tb[1]) return ta[1] - tb[1];
+        return ta[2].localeCompare(tb[2]);
+      });
+
+    const costCount = allEntries.filter((e) => e.prefix === 'cost').length;
+    const ccCount = allEntries.filter((e) => e.prefix === 'cc').length;
+    const otherCount = allEntries.length - costCount - ccCount;
+
+    let activeFilter = 'cost';
+    let showAllLimit = 150;
+
+    mainEl.innerHTML = `
+      <div class="chips-row" id="code-chips">
+        <button class="chip active" data-filter="cost">Costituzione (${costCount})</button>
+        <button class="chip" data-filter="cc">Codice Civile (${ccCount})</button>
+        <button class="chip" data-filter="other">UE, CEDU & Codici (${otherCount})</button>
+        <button class="chip" data-filter="all">Tutti (${allEntries.length})</button>
+      </div>
+      <input type="search" id="code-search" class="search-input" placeholder="Cerca n. articolo o parola chiave (es. 117, contratto, proprietà)..." />
+      <div id="code-count" class="codes-count-note"></div>
+      <div id="code-list" style="display:flex;flex-direction:column;gap:10px"></div>
+    `;
+
+    const listEl = document.getElementById('code-list');
+    const countEl = document.getElementById('code-count');
+    const searchEl = document.getElementById('code-search');
+
+    function renderCodes() {
+      const q = searchEl.value.trim().toLowerCase();
+      const numMatch = q.match(/^(?:art\.?\s*)?(\d+(?:\s*(?:bis|ter|quater|quinquies|sexies))?)$/i);
+      const qNum = numMatch ? numMatch[1].replace(/\s+/g, ' ').toLowerCase() : null;
+
+      const filtered = allEntries.filter((e) => {
+        if (activeFilter === 'cost' && e.prefix !== 'cost') return false;
+        if (activeFilter === 'cc' && e.prefix !== 'cc') return false;
+        if (activeFilter === 'other' && (e.prefix === 'cost' || e.prefix === 'cc')) return false;
+        if (!q) return true;
+        const numLow = String(e.num || '').toLowerCase();
+        if (qNum && numLow === qNum) return true;
+        return (
+          numLow.includes(q) ||
+          `art. ${numLow}`.includes(q) ||
+          (e.title || '').toLowerCase().includes(q) ||
+          (e.text || '').toLowerCase().includes(q) ||
+          (e.code || '').toLowerCase().includes(q)
+        );
+      });
+
+      // If user typed an exact article number, float exact number matches first
+      if (qNum) {
+        filtered.sort((a, b) => {
+          const aEx = String(a.num || '').toLowerCase() === qNum ? 0 : 1;
+          const bEx = String(b.num || '').toLowerCase() === qNum ? 0 : 1;
+          return aEx - bEx;
+        });
+      }
+
+      if (!filtered.length) {
+        countEl.textContent = '';
+        listEl.innerHTML = `<div class="empty-state card">Nessun articolo trovato per "${esc(searchEl.value)}".</div>`;
+        return;
+      }
+
+      const visible = q ? filtered : filtered.slice(0, showAllLimit);
+      countEl.textContent = visible.length < filtered.length
+        ? `Visualizzati ${visible.length} di ${filtered.length} articoli (usa la ricerca o "Mostra tutti")`
+        : `${filtered.length} ${filtered.length === 1 ? 'articolo' : 'articoli'}`;
+
+      let html = visible.map((e) => {
+        const subBadge = e.prefix === 'cost' ? getConstPartLabel(e.num) : (e.code || e.prefix.toUpperCase());
+        return `
+          <div class="card code-art-card" data-key="${esc(e.key)}">
+            <div class="code-art-head">
+              <span class="badge">${esc(e.prefix === 'cost' ? 'Costituzione' : (e.code || e.prefix.toUpperCase()))}</span>
+              <span class="source-caption">${esc(subBadge)}</span>
+            </div>
+            <div class="code-art-title">Art. ${esc(e.num)}${e.title ? ' — ' + esc(e.title) : ''}</div>
+            <div class="code-art-preview">${esc(e.text)}</div>
+          </div>
+        `;
+      }).join('');
+
+      if (visible.length < filtered.length) {
+        html += `<button type="button" class="btn btn-secondary" id="btn-codes-more">Mostra tutti (${filtered.length})</button>`;
+      }
+
+      listEl.innerHTML = html;
+
+      listEl.querySelectorAll('.code-art-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const key = card.dataset.key;
+          showArticleModal(key, key);
+        });
+      });
+
+      const moreBtn = document.getElementById('btn-codes-more');
+      if (moreBtn) {
+        moreBtn.addEventListener('click', () => {
+          showAllLimit = filtered.length;
+          renderCodes();
+        });
+      }
+    }
+
+    document.getElementById('code-chips').querySelectorAll('.chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.getElementById('code-chips').querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeFilter = chip.dataset.filter;
+        showAllLimit = 150;
+        renderCodes();
+      });
+    });
+
+    searchEl.addEventListener('input', renderCodes);
+    renderCodes();
+  }
+
   async function init() {
     initTheme();
     saveProgress();
@@ -1473,10 +1754,11 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
     try {
-      const [res, artRes, glosRes] = await Promise.all([
+      const [res, artRes, glosRes, acroRes] = await Promise.all([
         fetch('./data/quizzes.json'),
         fetch('./data/articles.json').catch(() => null),
         fetch('./data/legal_glossary.json').catch(() => null),
+        fetch('./data/acronyms.json').catch(() => null),
       ]);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       state.data = await res.json();
@@ -1486,6 +1768,10 @@
       if (glosRes && glosRes.ok) {
         state.glossary = await glosRes.json();
         buildGlossaryRegex();
+      }
+      if (acroRes && acroRes.ok) {
+        state.acronyms = await acroRes.json();
+        buildAcronymRegex();
       }
       openHome();
     } catch (err) {

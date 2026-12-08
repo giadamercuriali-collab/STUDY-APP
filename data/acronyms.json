@@ -1,0 +1,373 @@
+[
+  {
+    "acronym": "PdR",
+    "full": "Presidente della Repubblica",
+    "category": "Organi & Magistratura",
+    "desc": "Capo dello Stato e rappresentante dell'unità nazionale; dura in carica 7 anni ed è eletto dal Parlamento in seduta comune integrato dai delegati regionali. Promulga le leggi, emana decreti, scioglie le Camere (salvo semestre bianco) e presiede il CSM.",
+    "ref": "Artt. 83–91 Cost."
+  },
+  {
+    "acronym": "PdC",
+    "full": "Presidente del Consiglio dei Ministri",
+    "category": "Organi & Magistratura",
+    "desc": "Vertice dell'organo esecutivo: dirige la politica generale del Governo e ne è responsabile; mantiene l'unità di indirizzo politico ed amministrativo promuovendo e coordinando l'attività dei Ministri.",
+    "ref": "Artt. 92, 95 Cost."
+  },
+  {
+    "acronym": "CdM",
+    "full": "Consiglio dei Ministri",
+    "category": "Organi & Magistratura",
+    "desc": "Organo collegiale di governo composto dal Presidente del Consiglio e dai Ministri. Delibera disegni di legge, decreti-legge, decreti legislativi, regolamenti governativi e la posizione della questione di fiducia.",
+    "ref": "Artt. 92, 95 Cost."
+  },
+  {
+    "acronym": "CSM",
+    "full": "Consiglio Superiore della Magistratura",
+    "category": "Organi & Magistratura",
+    "desc": "Organo di autogoverno della magistratura ordinaria, presieduto dal PdR e composto da membri di diritto (Primo Presidente e Procuratore generale della Cassazione) e membri elettivi (2/3 togati, 1/3 laici). Gestisce assunzioni, assegnazioni, trasferimenti, promozioni e disciplina.",
+    "ref": "Artt. 104–105 Cost."
+  },
+  {
+    "acronym": "PM",
+    "full": "Pubblico Ministero",
+    "category": "Organi & Magistratura",
+    "desc": "Magistrato requirente cui spetta l'esercizio obbligatorio dell'azione penale e la direzione delle indagini preliminari tramite la polizia giudiziaria; opera in contraddittorio con la difesa davanti a un giudice terzo.",
+    "ref": "Artt. 107, 112 Cost."
+  },
+  {
+    "acronym": "CNEL",
+    "full": "Consiglio Nazionale dell'Economia e del Lavoro",
+    "category": "Organi & Magistratura",
+    "desc": "Organo ausiliario di consulenza delle Camere e del Governo per le materie economiche e sociali; titolare di iniziativa legislativa nelle materie di competenza.",
+    "ref": "Art. 99 Cost."
+  },
+  {
+    "acronym": "UPB",
+    "full": "Ufficio Parlamentare di Bilancio",
+    "category": "Organi & Magistratura",
+    "desc": "Organismo indipendente istituito presso le Camere (l. 243/2012) per verificare le previsioni macroeconomiche, gli andamenti di finanza pubblica e il rispetto delle regole di bilancio.",
+    "ref": "Art. 81 Cost."
+  },
+  {
+    "acronym": "Corte Cost.",
+    "full": "Corte Costituzionale",
+    "category": "Organi & Magistratura",
+    "desc": "Organo di garanzia costituzionale composto da 15 giudici (5 PdR, 5 Parlamento in seduta comune, 5 supreme magistrature). Giudica sulla legittimità delle leggi, sui conflitti di attribuzione, sulle accuse al PdR e sull'ammissibilità dei referendum abrogativi.",
+    "ref": "Artt. 134–137 Cost."
+  },
+  {
+    "acronym": "TAR",
+    "full": "Tribunale Amministrativo Regionale",
+    "category": "PA & Processo",
+    "desc": "Organo giurisdizionale amministrativo di primo grado competente a giudicare sugli interessi legittimi (e, nelle materie di giurisdizione esclusiva, sui diritti soggettivi) nei confronti della Pubblica Amministrazione.",
+    "ref": "Artt. 103, 125 Cost."
+  },
+  {
+    "acronym": "CdS",
+    "full": "Consiglio di Stato",
+    "category": "PA & Processo",
+    "desc": "Organo di consulenza giuridico-amministrativa del Governo (sezioni consultive) e giudice d'appello della giustizia amministrativa sulle sentenze dei TAR (sezioni giurisdizionali).",
+    "ref": "Artt. 100, 103 Cost."
+  },
+  {
+    "acronym": "GIP",
+    "full": "Giudice per le Indagini Preliminari",
+    "category": "PA & Processo",
+    "desc": "Giudice che interviene nella fase delle indagini preliminari penali su richiesta del PM o delle parti per garantire i diritti fondamentali (convalida arresti, misure cautelari, intercettazioni, archiviazione).",
+    "ref": "Art. 111 Cost."
+  },
+  {
+    "acronym": "GUP",
+    "full": "Giudice dell'Udienza Preliminare",
+    "category": "PA & Processo",
+    "desc": "Giudice che, al termine delle indagini preliminari, valuta la richiesta di rinvio a giudizio formulata dal PM, decidendo tra sentenza di non luogo a procedere, decreto che dispone il giudizio o riti alternativi.",
+    "ref": "Art. 111 Cost."
+  },
+  {
+    "acronym": "PA",
+    "full": "Pubblica Amministrazione",
+    "category": "PA & Processo",
+    "desc": "Complesso di enti e uffici pubblici che curano in concreto gli interessi generali nel rispetto dei principi costituzionali di legalità, buon andamento e imparzialità.",
+    "ref": "Artt. 97–98 Cost."
+  },
+  {
+    "acronym": "SCIA",
+    "full": "Segnalazione Certificata di Inizio Attività",
+    "category": "PA & Processo",
+    "desc": "Atto del privato che sostituisce autorizzazioni e licenze vincolate consentendo di avviare immediatamente un'attività, salvo successivo controllo di legittimità da parte della PA (l. 241/1990).",
+    "ref": "Art. 97 Cost."
+  },
+  {
+    "acronym": "DAT",
+    "full": "Disposizioni Anticipate di Trattamento (testamento biologico)",
+    "category": "PA & Processo",
+    "desc": "Dichiarazioni rese da una persona maggiorenne e capace di intendere e volere (l. 219/2017) per esprimere le proprie volontà in materia di trattamenti sanitari in previsione di un'eventuale futura incapacità.",
+    "ref": "Art. 32 Cost."
+  },
+  {
+    "acronym": "TSO",
+    "full": "Trattamento Sanitario Obbligatorio",
+    "category": "PA & Processo",
+    "desc": "Intervento medico disposto in assenza di consenso solo nei casi espressamente previsti dalla legge (riserva di legge) e nel rispetto della dignità della persona umana.",
+    "ref": "Art. 32 Cost."
+  },
+  {
+    "acronym": "AGCM",
+    "full": "Autorità Garante della Concorrenza e del Mercato (Antitrust)",
+    "category": "PA & Processo",
+    "desc": "Autorità amministrativa indipendente che vigila su intese restrittive della concorrenza, abusi di posizione dominante, concentrazioni e pratiche commerciali scorrette.",
+    "ref": "Art. 41 Cost."
+  },
+  {
+    "acronym": "AGCOM",
+    "full": "Autorità per le Garanzie nelle Comunicazioni",
+    "category": "PA & Processo",
+    "desc": "Autorità indipendente di regolazione e vigilanza sui settori delle telecomunicazioni, dell'audiovisivo, dell'editoria e dei servizi digitali.",
+    "ref": "Art. 21 Cost."
+  },
+  {
+    "acronym": "ANAC",
+    "full": "Autorità Nazionale Anticorruzione",
+    "category": "PA & Processo",
+    "desc": "Autorità amministrativa indipendente preposta alla prevenzione della corruzione nelle pubbliche amministrazioni e alla vigilanza sui contratti e appalti pubblici.",
+    "ref": "Art. 97 Cost."
+  },
+  {
+    "acronym": "CONSOB",
+    "full": "Commissione Nazionale per le Società e la Borsa",
+    "category": "PA & Processo",
+    "desc": "Autorità indipendente che vigila sui mercati finanziari italiani, sulla trasparenza delle società quotate e sulla tutela degli investitori.",
+    "ref": "Art. 47 Cost."
+  },
+  {
+    "acronym": "DPR",
+    "full": "Decreto del Presidente della Repubblica",
+    "category": "Fonti & Atti",
+    "desc": "Forma giuridica adottata per l'emanazione dei regolamenti governativi (l. 400/1988), di atti presidenziali di nomina e di provvedimenti amministrativi di particolare rilievo.",
+    "ref": "Art. 87 Cost."
+  },
+  {
+    "acronym": "DPCM",
+    "full": "Decreto del Presidente del Consiglio dei Ministri",
+    "category": "Fonti & Atti",
+    "desc": "Atto normativo o amministrativo monocratico emanato dal Presidente del Consiglio dei Ministri (di rango secondario/amministrativo, subordinato alla legge e ai regolamenti governativi).",
+    "ref": "Art. 95 Cost."
+  },
+  {
+    "acronym": "DL",
+    "full": "Decreto-Legge",
+    "category": "Fonti & Atti",
+    "desc": "Atto avente forza di legge adottato dal Governo in casi straordinari di necessità e urgenza; entra subito in vigore ma perde efficacia sin dall'inizio se non è convertito in legge dalle Camere entro 60 giorni.",
+    "ref": "Art. 77 Cost."
+  },
+  {
+    "acronym": "D.Lgs.",
+    "full": "Decreto Legislativo",
+    "category": "Fonti & Atti",
+    "desc": "Atto avente forza di legge emanato dal Governo su delega del Parlamento tramite legge delega, che deve fissare principi e criteri direttivi, oggetto definito e tempo limitato.",
+    "ref": "Art. 76 Cost."
+  },
+  {
+    "acronym": "GU",
+    "full": "Gazzetta Ufficiale della Repubblica Italiana",
+    "category": "Fonti & Atti",
+    "desc": "Fonte di cognizione ufficiale in cui vengono pubblicate leggi, decreti, regolamenti e sentenze della Corte costituzionale; dalla pubblicazione decorre di regola la vacatio legis di 15 giorni.",
+    "ref": "Art. 73 Cost."
+  },
+  {
+    "acronym": "TULPS",
+    "full": "Testo Unico delle Leggi di Pubblica Sicurezza",
+    "category": "Fonti & Atti",
+    "desc": "R.d. 773/1931 in materia di ordine pubblico e sicurezza; celebre per essere stato oggetto della prima storica sentenza della Corte costituzionale (sent. n. 1/1956) sul contrasto con l'art. 21 Cost.",
+    "ref": "Art. 21 Cost."
+  },
+  {
+    "acronym": "TUEL",
+    "full": "Testo Unico degli Enti Locali",
+    "category": "Fonti & Atti",
+    "desc": "D.lgs. 267/2000 che raccoglie la disciplina organica sull'ordinamento di Comuni, Province e Città metropolitane.",
+    "ref": "Art. 114 Cost."
+  },
+  {
+    "acronym": "DEF",
+    "full": "Documento di Economia e Finanza",
+    "category": "Fonti & Atti",
+    "desc": "Principale strumento di programmazione economico-finanziaria presentato dal Governo alle Camere (entro aprile) che avvia il ciclo annuale di bilancio.",
+    "ref": "Art. 81 Cost."
+  },
+  {
+    "acronym": "NADEF",
+    "full": "Nota di Aggiornamento del Documento di Economia e Finanza",
+    "category": "Fonti & Atti",
+    "desc": "Documento presentato dal Governo a settembre per aggiornare gli obiettivi programmatici di finanza pubblica prima del disegno di legge di bilancio.",
+    "ref": "Art. 81 Cost."
+  },
+  {
+    "acronym": "MEF",
+    "full": "Ministero dell'Economia e delle Finanze",
+    "category": "Fonti & Atti",
+    "desc": "Ministero competente per la politica economica, finanziaria, tributaria e la predisposizione del bilancio dello Stato.",
+    "ref": "Art. 81 Cost."
+  },
+  {
+    "acronym": "L. Cost.",
+    "full": "Legge Costituzionale / di Revisione Costituzionale",
+    "category": "Fonti & Atti",
+    "desc": "Fonte di rango costituzionale approvata con il procedimento aggravato a doppia deliberazione (intervallo di almeno 3 mesi) e maggioranze qualificate.",
+    "ref": "Art. 138 Cost."
+  },
+  {
+    "acronym": "UE",
+    "full": "Unione Europea",
+    "category": "UE & Internazionale",
+    "desc": "Organizzazione sovranazionale nata con il Trattato di Maastricht (1992/1993) le cui norme direttamente applicabili (regolamenti e disposizioni dei trattati) prevalgono sul diritto interno salvo i controlimiti.",
+    "ref": "Art. 11 Cost."
+  },
+  {
+    "acronym": "TUE",
+    "full": "Trattato sull'Unione Europea",
+    "category": "UE & Internazionale",
+    "desc": "Uno dei due trattati fondamentali dell'UE (con il TFUE, dopo Lisbona 2009): definisce i valori fondanti, gli obiettivi, le istituzioni e i principi di attribuzione, sussidiarietà e proporzionalità.",
+    "ref": "Art. 2 TUE"
+  },
+  {
+    "acronym": "TFUE",
+    "full": "Trattato sul Funzionamento dell'Unione Europea",
+    "category": "UE & Internazionale",
+    "desc": "Trattato che disciplina nel dettaglio le competenze dell'UE, il mercato unico, le libertà fondamentali, gli atti giuridici (regolamenti, direttive, decisioni) e il rinvio pregiudiziale.",
+    "ref": "Art. 288 TFUE"
+  },
+  {
+    "acronym": "CGUE",
+    "full": "Corte di Giustizia dell'Unione Europea",
+    "category": "UE & Internazionale",
+    "desc": "Istituzione giurisdizionale dell'UE con sede a Lussemburgo che assicura l'interpretazione e l'applicazione uniforme del diritto europeo, dialogando coi giudici nazionali tramite il rinvio pregiudiziale.",
+    "ref": "Art. 267 TFUE"
+  },
+  {
+    "acronym": "BCE",
+    "full": "Banca Centrale Europea",
+    "category": "UE & Internazionale",
+    "desc": "Istituzione dell'UE con sede a Francoforte che gestisce la politica monetaria dell'area euro con l'obiettivo principale della stabilità dei prezzi.",
+    "ref": "Art. 11 Cost."
+  },
+  {
+    "acronym": "CEDU",
+    "full": "Convenzione Europea dei Diritti dell'Uomo",
+    "category": "UE & Internazionale",
+    "desc": "Trattato internazionale stipulato nel 1950 nell'ambito del Consiglio d'Europa. Nel diritto italiano le sue norme fungono da parametri interposti di costituzionalità rispetto all'art. 117, comma 1, Cost.",
+    "ref": "Art. 117 Cost."
+  },
+  {
+    "acronym": "Corte EDU",
+    "full": "Corte Europea dei Diritti dell'Uomo (Strasburgo)",
+    "category": "UE & Internazionale",
+    "desc": "Giudice internazionale istituito dalla CEDU a cui i singoli individui possono ricorrere (esauriti i ricorsi interni) per violazioni dei diritti umani commesse dagli Stati contraenti.",
+    "ref": "Art. 6 CEDU"
+  },
+  {
+    "acronym": "ONU",
+    "full": "Organizzazione delle Nazioni Unite",
+    "category": "UE & Internazionale",
+    "desc": "Principale organizzazione internazionale a vocazione universale (Carta di San Francisco, 1945) volta al mantenimento della pace e sicurezza internazionale (Assemblea generale, Consiglio di sicurezza con potere di veto).",
+    "ref": "Art. 11 Cost."
+  },
+  {
+    "acronym": "NATO",
+    "full": "North Atlantic Treaty Organization (Organizzazione del Trattato del Nord Atlantico)",
+    "category": "UE & Internazionale",
+    "desc": "Alleanza militare difensiva regionale istituita dal Trattato di Washington (1949), basata sul principio della difesa collettiva tra gli Stati membri.",
+    "ref": "Art. 11 Cost."
+  },
+  {
+    "acronym": "CPI",
+    "full": "Corte Penale Internazionale",
+    "category": "UE & Internazionale",
+    "desc": "Tribunale permanente istituito dallo Statuto di Roma (1998) competente a giudicare individui responsabili di genocidio, crimini contro l'umanità e crimini di guerra.",
+    "ref": "Art. 11 Cost."
+  },
+  {
+    "acronym": "GDPR",
+    "full": "General Data Protection Regulation (Regolamento UE 2016/679)",
+    "category": "UE & Internazionale",
+    "desc": "Regolamento europeo direttamente applicabile in materia di protezione dei dati personali, consenso informato, diritto all'oblio e portabilità dei dati.",
+    "ref": "Art. 288 TFUE"
+  },
+  {
+    "acronym": "c.c.",
+    "full": "Codice Civile",
+    "category": "Privato & Legal English",
+    "desc": "Raccolta organica fondamentale del diritto privato italiano (r.d. 262/1942) divisa in 6 libri: Persone e famiglia, Successioni, Proprietà, Obbligazioni e contratti, Lavoro, Tutela dei diritti.",
+    "ref": "Art. 1321 c.c."
+  },
+  {
+    "acronym": "c.p.c.",
+    "full": "Codice di Procedura Civile",
+    "category": "Privato & Legal English",
+    "desc": "Testo normativo che regola lo svolgimento del processo civile, la competenza, le impugnazioni e l'esecuzione forzata.",
+    "ref": "Art. 111 Cost."
+  },
+  {
+    "acronym": "c.p.",
+    "full": "Codice Penale",
+    "category": "Privato & Legal English",
+    "desc": "Corpo normativo (Codice Rocco, 1930) che individua i reati (delitti e contravvenzioni) e le relative pene nel rispetto del principio di legalità e irretroattività.",
+    "ref": "Art. 25 Cost."
+  },
+  {
+    "acronym": "CCNL",
+    "full": "Contratto Collettivo Nazionale di Lavoro",
+    "category": "Privato & Legal English",
+    "desc": "Accordo stipulato tra organizzazioni sindacali dei lavoratori e associazioni dei datori di lavoro per disciplinare condizioni economiche e normative di un settore.",
+    "ref": "Art. 39 Cost."
+  },
+  {
+    "acronym": "ADR",
+    "full": "Alternative Dispute Resolution",
+    "category": "Privato & Legal English",
+    "desc": "Metodi alternativi alla giurisdizione ordinaria per risolvere controversie civili o commerciali senza ricorrere al giudice: mediazione (mediation), conciliazione e arbitrato (arbitration).",
+    "ref": "Art. 24 Cost."
+  },
+  {
+    "acronym": "B2B",
+    "full": "Business-to-Business",
+    "category": "Privato & Legal English",
+    "desc": "Contratti e transazioni commerciali stipulati tra due imprese/professionisti (distinti dai contratti B2C con il consumatore, soggetti al Codice del Consumo).",
+    "ref": "Art. 1322 c.c."
+  },
+  {
+    "acronym": "B2C",
+    "full": "Business-to-Consumer",
+    "category": "Privato & Legal English",
+    "desc": "Contratti tra un professionista/impresa e un consumatore (persona fisica che agisce per scopi estranei all'attività imprenditoriale), tutelati contro le clausole vessatorie.",
+    "ref": "Art. 1341 c.c."
+  },
+  {
+    "acronym": "TUB",
+    "full": "Testo Unico Bancario (D.lgs. 385/1993)",
+    "category": "Privato & Legal English",
+    "desc": "Disciplina organica dell'attività bancaria e creditizia, della vigilanza di Banca d'Italia e della trasparenza dei contratti bancari.",
+    "ref": "Art. 47 Cost."
+  },
+  {
+    "acronym": "TUF",
+    "full": "Testo Unico della Finanza (D.lgs. 58/1998)",
+    "category": "Privato & Legal English",
+    "desc": "Normativa sull'intermediazione finanziaria, sui mercati regolamentati, sulle società quotate e sulle offerte pubbliche.",
+    "ref": "Art. 47 Cost."
+  },
+  {
+    "acronym": "PLC",
+    "full": "Public Limited Company (UK)",
+    "category": "Privato & Legal English",
+    "desc": "Società di capitali britannica a responsabilità limitata le cui azioni possono essere offerte al pubblico e quotate in borsa (analoga alla S.p.A.).",
+    "ref": ""
+  },
+  {
+    "acronym": "LLC",
+    "full": "Limited Liability Company (USA)",
+    "category": "Privato & Legal English",
+    "desc": "Forma societaria statunitense che combina la responsabilità limitata dei soci con la flessibilità gestionale e fiscale delle società di persone.",
+    "ref": ""
+  }
+]
