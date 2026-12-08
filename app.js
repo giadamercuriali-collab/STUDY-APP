@@ -743,7 +743,7 @@
     searchEl.addEventListener('input', () => renderList(searchEl.value));
   }
 
-  function wrapFlowLines(text, maxChars, maxLines) {
+  function wrapFlowLines(text, maxChars) {
     const words = String(text || '').trim().split(/\s+/);
     const lines = [];
     let cur = '';
@@ -753,10 +753,9 @@
       } else {
         if (cur) lines.push(cur);
         cur = w;
-        if (lines.length >= maxLines - 1) break;
       }
     }
-    if (cur && lines.length < maxLines) lines.push(cur);
+    if (cur) lines.push(cur);
     if (!lines.length) lines.push('');
     return lines;
   }
@@ -764,8 +763,9 @@
   function renderFlowchartSVG(flow) {
     if (!flow || !flow.start || !Array.isArray(flow.steps)) return '';
     const W = 400;
-    const cx = 112; // centro colonna principale (start, rombi, end)
-    const boxW = 194;
+    const hasSide = flow.steps.some((st) => st.type !== 'step' && st.type !== 'split' && st.side_outcome);
+    const cx = hasSide ? 112 : 200; // centra automaticamente i flussi lineari o a rami paralleli
+    const boxW = hasSide ? 194 : 292;
     const sideX = 236;
     const sideW = 152;
     const strokeCol = '#1e293b';
@@ -800,8 +800,10 @@
       `;
     }
 
+    const wrapMax = hasSide ? 24 : 36;
+
     // 1. Start node (rosa)
-    const startLines = wrapFlowLines(flow.start, 24, 3);
+    const startLines = wrapFlowLines(flow.start, wrapMax);
     const startH = Math.max(42, startLines.length * 16 + 18);
     els.push(`<rect x="${cx - boxW / 2}" y="${y}" width="${boxW}" height="${startH}" rx="12" fill="#fbcfe8" stroke="${strokeCol}" stroke-width="2" />`);
     els.push(drawTextLines(startLines, cx, y + startH / 2, 11.5, 15, '700'));
@@ -810,19 +812,60 @@
 
     // 2. Steps
     for (const st of flow.steps) {
-      els.push(drawArrow(cx, prevBottom, cx, y));
-      if (st.type === 'step') {
-        const sLines = wrapFlowLines(st.text, 24, 3);
+      if (st.type === 'split' && Array.isArray(st.branches) && st.branches.length >= 2) {
+        const branches = st.branches.slice(0, 3);
+        const n = branches.length;
+        const gap = 10;
+        const margin = 12;
+        const bw = (W - margin * 2 - gap * (n - 1)) / n;
+        const maxChars = n === 2 ? 22 : 14;
+        const wrapped = branches.map((b) => wrapFlowLines(typeof b === 'string' ? b : `${b.title ? b.title + ': ' : ''}${b.text || ''}`, maxChars));
+        const maxL = Math.max(...wrapped.map((l) => l.length));
+        const bh = Math.max(48, maxL * 14 + 18);
+        const splitLineY = y - 12;
+
+        // Vertical stem from prevBottom to horizontal bar
+        els.push(`<line x1="${cx}" y1="${prevBottom}" x2="${cx}" y2="${splitLineY}" stroke="${lineCol}" stroke-width="2" />`);
+        const firstBx = margin + bw / 2;
+        const lastBx = margin + (n - 1) * (bw + gap) + bw / 2;
+        els.push(`<line x1="${firstBx}" y1="${splitLineY}" x2="${lastBx}" y2="${splitLineY}" stroke="${lineCol}" stroke-width="2" />`);
+
+        branches.forEach((_, idx) => {
+          const bx = margin + idx * (bw + gap);
+          const bcx = bx + bw / 2;
+          els.push(drawArrow(bcx, splitLineY, bcx, y));
+          els.push(`<rect x="${bx.toFixed(1)}" y="${y}" width="${bw.toFixed(1)}" height="${bh}" rx="11" fill="#bae6fd" stroke="${strokeCol}" stroke-width="2" />`);
+          els.push(drawTextLines(wrapped[idx], bcx, y + bh / 2, n === 3 ? 9.8 : 10.5, 13.5, '600'));
+        });
+
+        prevBottom = y + bh;
+        // Converging lines if there is a next step or end
+        if (flow.end || st !== flow.steps[flow.steps.length - 1]) {
+          const mergeY = prevBottom + 12;
+          branches.forEach((_, idx) => {
+            const bcx = margin + idx * (bw + gap) + bw / 2;
+            els.push(`<line x1="${bcx}" y1="${prevBottom}" x2="${bcx}" y2="${mergeY}" stroke="${lineCol}" stroke-width="2" />`);
+          });
+          els.push(`<line x1="${firstBx}" y1="${mergeY}" x2="${lastBx}" y2="${mergeY}" stroke="${lineCol}" stroke-width="2" />`);
+          prevBottom = mergeY;
+          y = mergeY + 20;
+        } else {
+          y = prevBottom + 14;
+        }
+      } else if (st.type === 'step') {
+        els.push(drawArrow(cx, prevBottom, cx, y));
+        const sLines = wrapFlowLines(st.text, wrapMax);
         const sH = Math.max(42, sLines.length * 15 + 16);
         els.push(`<rect x="${cx - boxW / 2}" y="${y}" width="${boxW}" height="${sH}" rx="12" fill="#bae6fd" stroke="${strokeCol}" stroke-width="2" />`);
         els.push(drawTextLines(sLines, cx, y + sH / 2, 11, 14.5, '600'));
         prevBottom = y + sH;
         y = prevBottom + 24;
       } else {
+        els.push(drawArrow(cx, prevBottom, cx, y));
         // Decision diamond (giallo) + side green outcome box
-        const dLines = wrapFlowLines(st.text, 18, 4);
-        const dH = Math.max(86, dLines.length * 15 + 38);
-        const dW = 200;
+        const dLines = wrapFlowLines(st.text, 19);
+        const dH = Math.max(88, dLines.length * 16 + 44);
+        const dW = 204;
         const dCy = y + dH / 2;
         const pts = `${cx},${y} ${cx + dW / 2},${dCy} ${cx},${y + dH} ${cx - dW / 2},${dCy}`;
         els.push(`<polygon points="${pts}" fill="#fef08a" stroke="${strokeCol}" stroke-width="2" stroke-linejoin="round" />`);
@@ -830,7 +873,7 @@
 
         // Side outcome (verde)
         if (st.side_outcome) {
-          const oLines = wrapFlowLines(st.side_outcome, 21, 4);
+          const oLines = wrapFlowLines(st.side_outcome, 22);
           const oH = Math.max(44, oLines.length * 14 + 18);
           const oY = dCy - oH / 2;
           els.push(drawArrow(cx + dW / 2, dCy, sideX, dCy));
@@ -853,7 +896,7 @@
     // 3. End node (verde)
     if (flow.end) {
       els.push(drawArrow(cx, prevBottom, cx, y));
-      const endLines = wrapFlowLines(flow.end, 24, 4);
+      const endLines = wrapFlowLines(flow.end, wrapMax);
       const endH = Math.max(44, endLines.length * 15 + 18);
       els.push(`<rect x="${cx - boxW / 2}" y="${y}" width="${boxW}" height="${endH}" rx="12" fill="#86efac" stroke="${strokeCol}" stroke-width="2" />`);
       els.push(drawTextLines(endLines, cx, y + endH / 2, 11, 14.5, '700'));

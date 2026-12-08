@@ -297,6 +297,10 @@ Rispondi SOLO in JSON:
 Regole:
 - Massimo 5-6 punti chiave sintetici, dritti al punto (definizioni, regole, eccezioni).
 - Crea uno "schema" visivo ad albero (2-4 macro-nodi principali, ciascuno con 2-5 sotto-punti sintetici con parole chiave, distinzioni ed esiti).
+- Crea un "flowchart" scegliendo la struttura più adatta all'argomento (NO bivi Sì/No forzati!):
+  - "step" per flussi lineari/sequenze (es. disposizione -> interpretazione -> norma);
+  - "split" per alberi/classificazioni parallele (2-3 rami: organi, funzioni, categorie);
+  - "decision" (rombo Sì/No) SOLO se esiste una vera condizione o eccezione giuridica.
 - Elenca gli articoli di legge o fonti principali in "norme" (se presenti, altrimenti []).
 - Se tra gli esempi del professore qui sotto ce n'è uno utile per capire l'argomento, sintetizzalo in "prof_tip", altrimenti "".
 
