@@ -1,4 +1,4 @@
-const CACHE_NAME = 'giuriquiz-v27';
+const CACHE_NAME = 'giuriquiz-v28';
 const ASSETS = [
   './',
   './index.html',
