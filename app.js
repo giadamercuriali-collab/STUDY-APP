@@ -25,6 +25,7 @@
       const p = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
       const answered = p.answered || {};
       const simAnswered = p.simAnswered || {};
+      const profAnswered = p.profAnswered || {};
       let chapterAnswered = p.chapterAnswered || {};
       let migratedChapterV1 = Boolean(p.migratedChapterV1);
       // Migra automaticamente i progressi pregressi in chapterAnswered senza perdere il lavoro già svolto
@@ -39,6 +40,7 @@
         answered,
         chapterAnswered,
         simAnswered,
+        profAnswered,
         wrongIds: p.wrongIds || [],
         studiedIds: p.studiedIds || [],
         studiedChapters: p.studiedChapters || [],
@@ -49,6 +51,7 @@
         answered: {},
         chapterAnswered: {},
         simAnswered: {},
+        profAnswered: {},
         wrongIds: [],
         studiedIds: [],
         studiedChapters: [],
@@ -469,6 +472,10 @@
     }
 
     const profTests = subj.questions.filter((q) => q.source_type === 'prof_test');
+    const profAnsweredMap = state.progress.profAnswered || {};
+    const profDone = profTests.filter((q) => q.id in profAnsweredMap).length;
+    const hasProfResume = profDone > 0 && profDone < profTests.length;
+    const profPct = profTests.length ? Math.round((profDone / profTests.length) * 100) : 0;
     const wrongInSubj = subj.questions.filter((q) => state.progress.wrongIds.includes(q.id));
 
     let html = `
@@ -482,8 +489,17 @@
         </div>
         <div class="action-row" style="margin-top:14px">
           <button class="btn btn-primary" id="btn-sim-20" ${subj.questions.length ? '' : 'disabled'}>🎯 Simulazione (20)</button>
-          <button class="btn btn-secondary" id="btn-prof-only" ${profTests.length ? '' : 'disabled'}>📝 Test prof (${profTests.length})</button>
+          <button class="btn btn-secondary" id="btn-prof-only" ${profTests.length ? '' : 'disabled'}>${hasProfResume ? `📝 Riprendi Test prof (${profDone + 1}/${profTests.length})` : `📝 Test prof (${profTests.length})`}</button>
         </div>
+        ${profDone > 0 && profTests.length > 0 ? `
+          <div style="margin-top:10px">
+            <div class="progress-track" style="margin:0 0 4px"><div class="progress-fill" style="width:${profPct}%"></div></div>
+            <div class="chapter-foot">
+              <div class="topic-meta">📝 Test prof: ${profDone}/${profTests.length} completate${profDone === profTests.length ? ' ✅' : ''}</div>
+              <button type="button" class="btn btn-secondary btn-xs" id="btn-prof-restart">↺ Da capo</button>
+            </div>
+          </div>
+        ` : ''}
         <div class="action-row" style="margin-top:10px">
           <button class="btn btn-secondary" id="btn-subj-lessons" ${(subj.summaries || []).length ? '' : 'disabled'}>
             📅 Lezioni & Flashcard
@@ -549,8 +565,35 @@
     });
 
     document.getElementById('btn-prof-only').addEventListener('click', () => {
-      startQuiz(`${subj.name} — Test del Professore`, profTests, { mode: 'general' });
+      const remaining = profTests.filter((q) => !(q.id in (state.progress.profAnswered || {})));
+      if (remaining.length > 0 && remaining.length < profTests.length) {
+        startQuiz(`${subj.name} — Test del Professore`, remaining, {
+          mode: 'prof',
+          totalInChapter: profTests.length,
+          offsetInChapter: profTests.length - remaining.length,
+        });
+      } else {
+        startQuiz(`${subj.name} — Test del Professore`, profTests, {
+          mode: 'prof',
+          totalInChapter: profTests.length,
+          offsetInChapter: 0,
+        });
+      }
     });
+
+    const profRestartBtn = document.getElementById('btn-prof-restart');
+    if (profRestartBtn) {
+      profRestartBtn.addEventListener('click', () => {
+        if (!state.progress.profAnswered) state.progress.profAnswered = {};
+        for (const q of profTests) delete state.progress.profAnswered[q.id];
+        saveProgress();
+        startQuiz(`${subj.name} — Test del Professore`, profTests, {
+          mode: 'prof',
+          totalInChapter: profTests.length,
+          offsetInChapter: 0,
+        });
+      });
+    }
 
     document.getElementById('btn-subj-lessons').addEventListener('click', () => {
       openLessons(subj.id);
@@ -747,6 +790,9 @@
       state.progress.simAnswered[q.id] = ok;
     } else if (qz.mode === 'chapter') {
       state.progress.chapterAnswered[q.id] = ok;
+    } else if (qz.mode === 'prof') {
+      if (!state.progress.profAnswered) state.progress.profAnswered = {};
+      state.progress.profAnswered[q.id] = ok;
     }
     const wrongSet = new Set(state.progress.wrongIds);
     if (ok) wrongSet.delete(q.id);
