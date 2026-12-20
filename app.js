@@ -350,7 +350,9 @@
     const answeredCount = Object.keys(state.progress.answered).length;
     const correctCount = Object.values(state.progress.answered).filter(Boolean).length;
     const acc = answeredCount ? Math.round((correctCount / answeredCount) * 100) : 0;
-    const wrongCount = state.progress.wrongIds.length;
+    const wrongSet = new Set(state.progress.wrongIds);
+    const wrongQs = all.filter((q) => wrongSet.has(q.id));
+    const wrongCount = wrongQs.length;
     const totalExamples = state.data.subjects.reduce((s, x) => s + (x.examples?.length || 0), 0);
     const totalSummaries = state.data.subjects.reduce((s, x) => s + (x.summaries?.length || 0), 0);
 
@@ -433,9 +435,7 @@
     mainEl.innerHTML = html;
 
     document.getElementById('btn-review-wrong').addEventListener('click', () => {
-      const wrongSet = new Set(state.progress.wrongIds);
-      const qs = all.filter((q) => wrongSet.has(q.id));
-      if (qs.length) startQuiz('Ripasso errori', shuffle(qs));
+      if (wrongQs.length) startQuiz('Ripasso errori', shuffle(wrongQs));
     });
 
     document.getElementById('btn-lessons').addEventListener('click', () => openLessons(null));
@@ -1981,6 +1981,13 @@
       ]);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       state.data = await res.json();
+      // Rimuove eventuali ID di errori obsoleti (domande rimosse o sostituite nei quiz)
+      const validIds = new Set(allQuestions().map((q) => q.id));
+      const cleanedWrong = (state.progress.wrongIds || []).filter((id) => validIds.has(id));
+      if (cleanedWrong.length !== (state.progress.wrongIds || []).length) {
+        state.progress.wrongIds = cleanedWrong;
+        saveProgress();
+      }
       if (artRes && artRes.ok) {
         state.articles = await artRes.json();
       }
